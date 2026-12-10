@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Spotify Detective: classificação de gêneros e identificação de hits a partir dos atributos de áudio. Projeto final de Mineração de Dados, UFMT.">
+<title>Spotify Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout concept: fixed 1920×1080 stage; white content slides with a graphite rail,
+   graphite "chapter" slides for the big moments; one live interaction per key slide. */
+:root {
+  --ink: #0F172A;        /* graphite: dark fields, titles */
+  --ink-2: #020617;      /* deepest graphite for gradients */
+  --blue: #2563EB;       /* primary: labels, icons, actions */
+  --blue-lt: #60A5FA;    /* highlight on dark fields */
+  --green: #10B981;      /* result / success */
+  --green-dk: #047857;   /* success text on light */
+  --red: #DC2626;        /* difficulty / failure */
+  --tint: #EFF4FF;       /* soft cards */
+  --line: #E2E8F0;       /* hairlines */
+  --text: #1F2937;       /* running text */
+  --muted: #64748B;      /* secondary text */
+  --paper: #FFFFFF;
+  --on-dark: #CBD5E1;
+  --stage-bg: #0B1120;
+  --slide-bg: #FFFFFF;
+
+  --font-display: 'Sora', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Manrope', 'Segoe UI', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* === FIXED 16:9 STAGE: viewport-base.css (frontend-slides) === */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+  html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+  .deck-viewport { position: static; overflow: visible; background: #fff; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+  .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* === BASE TYPE === */
+body { font-family: var(--font-body); color: var(--text); background: var(--stage-bg); }
+.slide { font-family: var(--font-body); color: var(--text); font-size: 30px; line-height: 1.45; }
+.slide.dark { background: radial-gradient(1200px 900px at 85% 110%, #1E3A8A55, transparent 60%), linear-gradient(135deg, var(--ink), var(--ink-2)); color: #fff; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 4px solid var(--blue-lt); outline-offset: 3px; }
+
+/* === SLIDE CHROME === */
+.rail { position: absolute; left: 0; top: 0; bottom: 0; width: 20px; background: var(--ink); }
+.head { position: absolute; left: 96px; right: 96px; top: 64px; }
+.kicker { font: 800 22px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
+.title { font: 700 60px/1.12 var(--font-display); color: var(--ink); margin-top: 16px; letter-spacing: -0.01em; text-wrap: balance; }
+.rule { width: 84px; height: 6px; border-radius: 3px; background: var(--green); margin-top: 22px; }
+.dark .kicker { color: var(--blue-lt); }
+.dark .title { color: #fff; }
+.body { position: absolute; left: 96px; right: 96px; top: 250px; bottom: 120px; }
+.foot { position: absolute; left: 96px; right: 96px; bottom: 36px; display: flex; justify-content: space-between; align-items: center; }
+.foot img { height: 34px; }
+.foot .pg { font: 600 22px var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dark .foot .pg { color: var(--on-dark); }
+.muted { color: var(--muted); }
+.small { font-size: 24px; line-height: 1.45; }
+.mono { font-family: var(--font-mono); }
+.hint { font: 600 20px var(--font-body); color: var(--muted); display: inline-flex; gap: 10px; align-items: center; }
+.dark .hint { color: var(--on-dark); }
+.hint::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+.ico { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; }
+
+/* === REVEAL ANIMATIONS (on .visible slide) === */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.visible .reveal { opacity: 1; transform: none; }
+.visible .d1 { transition-delay: .08s; } .visible .d2 { transition-delay: .16s; } .visible .d3 { transition-delay: .24s; }
+.visible .d4 { transition-delay: .32s; } .visible .d5 { transition-delay: .40s; } .visible .d6 { transition-delay: .48s; }
+.visible .d7 { transition-delay: .56s; }
+
+/* === SHARED COMPONENTS === */
+.card { background: var(--tint); border-radius: 18px; padding: 36px 40px; }
+.panel-dark { background: var(--ink); color: #fff; border-radius: 18px; padding: 44px 48px; }
+.btn { display: inline-flex; align-items: center; gap: 12px; border: 0; border-radius: 999px; padding: 18px 34px; font: 700 24px var(--font-body); background: var(--blue); color: #fff; transition: transform .2s var(--ease), background .2s; text-decoration: none; }
+.btn:hover { transform: translateY(-2px); background: #1D4ED8; }
+.btn.ghost { background: transparent; color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.btn.ghost:hover { background: var(--tint); }
+.btn.green { background: var(--green-dk); }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.chip { display: inline-flex; align-items: center; padding: 10px 22px; border-radius: 999px; background: var(--tint); color: var(--ink); font: 600 22px var(--font-body); }
+.zoomable { cursor: zoom-in; transition: transform .3s var(--ease), box-shadow .3s; border-radius: 12px; box-shadow: 0 20px 50px #0F172A26; }
+.zoomable:hover { transform: scale(1.01); box-shadow: 0 26px 60px #0F172A38; }
+.tag-fict { font: 700 17px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* === 01 COVER === */
+.cover-band { position: absolute; left: 0; right: 0; top: 0; height: 220px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 96px; border-bottom: 9px solid var(--green); }
+.cover-band .ufmt { height: 150px; } .cover-band .ic { height: 110px; }
+.cover-title { position: absolute; left: 96px; top: 300px; }
+.cover-title .brand { font: 800 128px/1 var(--font-display); color: var(--blue-lt); letter-spacing: -0.02em; }
+.cover-title .sub { font: 500 60px/1.15 var(--font-display); color: #fff; margin-top: 10px; }
+.cover-title .event { font: 500 italic 38px var(--font-body); color: #93C5FD; margin-top: 22px; }
+.people { position: absolute; left: 96px; top: 660px; border-left: 6px solid var(--green); padding-left: 36px; display: grid; gap: 8px; font-size: 30px; color: #fff; }
+.people b { color: #93C5FD; font-weight: 700; }
+.cover-date { position: absolute; left: 132px; bottom: 60px; font: 800 22px var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--blue-lt); }
+.rings { position: absolute; right: -260px; bottom: -330px; width: 980px; height: 980px; }
+.rings span { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #2563EB88; animation: breathe 7s var(--ease) infinite; }
+.rings span:nth-child(2) { inset: 150px; animation-delay: .6s; }
+.rings span:nth-child(3) { inset: 300px; background: #2563EB40; border: 0; animation-delay: 1.2s; }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.start-hint { position: absolute; right: 96px; bottom: 60px; }
+
+/* === 02 AGENDA === */
+.agenda-side { position: absolute; left: 0; top: 0; bottom: 0; width: 520px; background: var(--ink); overflow: hidden; }
+.agenda-side h2 { position: absolute; left: 96px; top: 470px; font: 700 68px var(--font-display); color: #fff; }
+.agenda-side .rule { position: absolute; left: 96px; top: 570px; margin: 0; }
+.agenda-side::after { content: ""; position: absolute; left: -220px; bottom: -260px; width: 620px; height: 620px; border-radius: 50%; background: #2563EB55; }
+.agenda { position: absolute; left: 600px; right: 96px; top: 96px; bottom: 110px; display: grid; grid-template-rows: repeat(6, 1fr); }
+.agenda button { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; text-align: left; background: none; border: 0; border-top: 2px solid var(--line); padding: 0 12px; color: inherit; transition: background .25s, padding .25s var(--ease); border-radius: 12px; }
+.agenda button:first-child { border-top-color: transparent; }
+.agenda button:hover { background: var(--tint); padding-left: 28px; }
+.agenda .n { font: 800 84px/1 var(--font-display); color: var(--blue); }
+.agenda .t { font: 700 34px/1.2 var(--font-display); color: var(--ink); }
+.agenda .s { font-size: 26px; color: var(--muted); }
+.agenda .go { font: 700 22px var(--font-body); color: var(--blue); opacity: 0; transition: opacity .2s; }
+.agenda button:hover .go, .agenda button:focus-visible .go { opacity: 1; }
+.lead { font-size: 32px; max-width: 1640px; }
+.lead b { color: var(--ink); }
+.dark .lead { color: var(--on-dark); font-style: italic; font-size: 36px; }
+.pillars { position: absolute; left: 96px; right: 96px; top: 440px; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.pillar { background: none; border: 0; color: #fff; display: grid; justify-items: center; text-align: center; gap: 22px; padding: 0 30px; position: relative; }
+.pillar .orb { width: 210px; height: 210px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--blue-lt) inset, 0 0 0 0 #60A5FA66; transition: transform .4s var(--ease), box-shadow .4s; }
+.pillar .orb svg { width: 90px; height: 90px; color: #fff; }
+.pillar:nth-child(3) .orb { background: var(--green); box-shadow: none; }
+.pillar h3 { font: 700 44px var(--font-display); }
+.pillar p { font-size: 28px; color: var(--on-dark); max-width: 470px; }
+.pillar:hover .orb, .pillar.on .orb { transform: scale(1.07); box-shadow: 0 0 0 3px var(--blue-lt) inset, 0 0 0 22px #60A5FA22; }
+.pillar:not(:last-child)::after { content: ""; position: absolute; top: 105px; right: -95px; width: 160px; height: 4px; background: repeating-linear-gradient(90deg, var(--blue-lt) 0 14px, transparent 14px 24px); animation: flow 1.2s linear infinite; background-size: 24px 4px; }
+.pillar:not(:last-child)::before { content: ""; position: absolute; top: 96px; right: -100px; border: 11px solid transparent; border-left: 16px solid var(--blue-lt); }
+@keyframes flow { to { background-position: 24px 0; } }
+.cmp-toggle { display: inline-flex; background: var(--tint); border-radius: 999px; padding: 6px; margin-bottom: 22px; }
+.cmp-toggle button { border: 0; background: none; padding: 12px 28px; border-radius: 999px; font: 700 22px var(--font-body); color: var(--muted); }
+.cmp-toggle button.on { background: var(--ink); color: #fff; }
+.cmp-toggle button.on.sig { background: var(--green-dk); }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 25px; }
+.cmp th { text-align: left; padding: 16px 20px; font: 700 26px var(--font-body); color: #fff; background: var(--ink); }
+.cmp th:last-child { background: var(--green-dk); }
+.cmp td { padding: 13px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; transition: background .3s, opacity .3s; }
+.cmp td:first-child { font-weight: 700; color: var(--ink); }
+.gap { margin-top: 18px; background: #ECFDF5; border: 2px solid #A7F3D0; border-radius: 14px; padding: 22px 30px; font-size: 27px; }
+.gap b { color: var(--green-dk); }
+.layers { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr; align-items: stretch; }
+.layer { border: 0; text-align: left; border-radius: 18px; padding: 34px 38px; color: #fff; transition: transform .35s var(--ease), opacity .35s, box-shadow .35s; min-height: 270px; }
+.layer h3 { font: 700 40px var(--font-display); display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.layer h3 svg { width: 44px; height: 44px; }
+.layer p { font-size: 27px; line-height: 1.6; opacity: .92; }
+.layer.fe { background: var(--ink); } .layer.api { background: var(--blue); } .layer.db { background: var(--green); }
+.layers.focus .layer:not(.on) { opacity: .35; }
+.layers .layer.on { transform: translateY(-8px); box-shadow: 0 26px 50px #0F172A40; }
+.arrow-r { display: grid; place-items: center; color: var(--muted); }
+.arrow-r svg { width: 44px; height: 44px; }
+.infra { margin-top: 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; background: var(--tint); border-radius: 18px; padding: 28px 36px; }
+.infra div { display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; }
+.infra svg { width: 38px; height: 38px; color: var(--blue); grid-row: span 2; }
+.infra b { font-size: 26px; color: var(--ink); } .infra span { font-size: 23px; color: var(--muted); }
+.metrics { margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.metric { border-top: 4px solid var(--ink); padding-top: 14px; }
+.metric:last-child { border-color: var(--green); }
+.metric .v { font: 800 96px/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.metric:last-child .v { color: var(--green); }
+.metric .l { font-size: 27px; color: var(--muted); margin-top: 10px; }
+.chevrons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 18px; }
+.chev { border: 0; height: 96px; color: #fff; font: 700 32px var(--font-display); text-align: left; padding-left: 64px; clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 50%, calc(100% - 36px) 100%, 0 100%, 36px 50%); background: var(--blue); margin-right: -26px; transition: filter .2s, transform .3s var(--ease); }
+.chev:first-child { clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 50%, calc(100% - 36px) 100%, 0 100%); padding-left: 38px; background: var(--ink); }
+.chev:last-child { background: var(--green); }
+.chev.on { filter: brightness(1.15); transform: translateY(-6px); }
+.chev-desc { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 18px; font-size: 25px; color: var(--muted); }
+.chev-desc div { padding-left: 38px; transition: color .3s; } .chev-desc div.on { color: var(--ink); font-weight: 700; }
+.quote { background: var(--tint); border-radius: 18px; padding: 36px 48px 36px 120px; position: relative; font: 500 italic 36px/1.45 var(--font-body); color: var(--ink); }
+.quote::before { content: "“"; position: absolute; left: 36px; top: 4px; font: 800 150px/1 var(--font-display); color: var(--green); opacity: .5; }
+.comp { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 44px; }
+.comp h3 { border-radius: 14px; padding: 20px 28px; font: 700 30px var(--font-display); color: #fff; background: var(--ink); display: flex; gap: 14px; align-items: center; }
+.comp > div:last-child h3 { background: var(--green-dk); }
+.comp h3 svg { width: 36px; height: 36px; }
+.comp ul { list-style: none; margin-top: 18px; padding-left: 28px; display: grid; gap: 14px; }
+.comp li { font-size: 30px; display: grid; grid-template-columns: 26px 1fr; gap: 12px; }
+.comp li::before { content: ""; width: 12px; height: 12px; background: var(--blue); margin-top: 17px; border-radius: 2px; }
+.comp > div:last-child li::before { background: var(--green); }
+.thanks { position: absolute; left: 140px; top: 340px; border-left: 9px solid var(--green); padding-left: 56px; }
+.thanks h2 { font: 800 140px/1 var(--font-display); color: #fff; letter-spacing: -0.02em; }
+.thanks .who { font: 600 44px var(--font-display); color: #fff; margin-top: 26px; }
+.thanks .mail { font-size: 32px; color: #93C5FD; margin-top: 18px; }
+.thanks .mail b { color: var(--blue-lt); }
+.thanks .demo-cta { margin-top: 48px; } .thanks .demo-cta .hint { color: #93C5FD; font-size: 26px; }
+/* === LIGHTBOX: fixed over the whole window, zoom + pan === */
+.lightbox { position: fixed; inset: 0; z-index: 2000; background: #020617F2; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .25s; touch-action: none; }
+.lightbox.open { opacity: 1; pointer-events: auto; }
+.lightbox img { position: absolute; left: 50%; top: 50%; max-width: 92vw; max-height: 84vh; border-radius: 8px; box-shadow: 0 30px 80px #000; transform-origin: center center; cursor: grab; user-select: none; -webkit-user-drag: none; will-change: transform; }
+.lightbox.dragging img { cursor: grabbing; }
+.lb-tools { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: #0F172AE6; z-index: 2001; font-family: var(--font-body); }
+.lb-tools button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #E2E8F0; font-size: 20px; font-weight: 700; display: grid; place-items: center; }
+.lb-tools button:hover { background: #ffffff1A; }
+.lb-tools .z { color: #E2E8F0; font: 700 14px var(--font-body); min-width: 54px; text-align: center; align-self: center; font-variant-numeric: tabular-nums; }
+.lb-hint { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); color: #CBD5E1; font: 600 13px var(--font-body); background: #0F172AE6; padding: 8px 16px; border-radius: 999px; white-space: nowrap; }
+
+/* === NOTES PANEL (inside stage) === */
+.notes { position: absolute; left: 96px; right: 96px; bottom: 96px; z-index: 40; background: #0F172AF2; color: #E2E8F0; border-radius: 18px; padding: 30px 40px; font-size: 26px; line-height: 1.5; transform: translateY(30px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s var(--ease); box-shadow: 0 30px 60px #00000055; }
+.notes.open { opacity: 1; transform: none; pointer-events: auto; }
+.notes .kicker { color: var(--blue-lt); font-size: 18px; margin-bottom: 10px; }
+
+/* === DECK CONTROLS (outside stage) === */
+.deck-controls { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: #0F172AE6; box-shadow: 0 10px 30px #0006; backdrop-filter: blur(8px); opacity: .25; transition: opacity .3s; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-family: var(--font-body); }
+.deck-controls:hover, .deck-controls:focus-within, body.touch .deck-controls { opacity: 1; }
+.deck-controls button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #E2E8F0; display: grid; place-items: center; font-size: 16px; font-weight: 700; }
+.deck-controls button:hover { background: #ffffff1A; }
+.deck-controls button.on { background: var(--blue); color: #fff; }
+.deck-controls .count { color: #E2E8F0; font: 700 14px var(--font-body); padding: 0 8px; font-variant-numeric: tabular-nums; min-width: 64px; text-align: center; }
+.progress { position: fixed; left: 0; top: env(safe-area-inset-top, 0px); height: 4px; background: var(--blue); z-index: 1001; transition: width .4s var(--ease); }
+.editing [contenteditable="true"] { outline: 2px dashed #60A5FA88; outline-offset: 4px; }
+
+/* =====================================================
+   SPOTIFY DETECTIVE: componentes próprios deste deck
+   ===================================================== */
+
+/* === CAPA: ondas sonoras no lugar dos anéis === */
+.wave { position: absolute; right: 96px; bottom: 150px; display: flex; gap: 14px; align-items: center; height: 300px; }
+.wave span { width: 22px; border-radius: 11px; background: #2563EB88; height: var(--h); animation: eq 1.6s var(--ease) infinite alternate; animation-delay: var(--d); }
+.wave span:nth-child(3n) { background: #10B98199; }
+@keyframes eq { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+
+/* === FIGURAS DO NOTEBOOK === */
+.fig { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 20px 50px #0F172A1F; }
+.fig img { width: 100%; display: block; border-radius: 8px; }
+.fig figcaption { font-size: 20px; color: var(--muted); margin-top: 10px; }
+
+/* === LISTAS LATERAIS === */
+.alist li { list-style: none; display: grid; grid-template-columns: 52px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 29px; align-items: start; }
+.alist li svg { width: 36px; height: 36px; color: var(--blue); margin-top: 4px; }
+.alist li:last-child { border: 0; }
+.alist li b { color: var(--ink); }
+.split { display: grid; grid-template-columns: 1100px 1fr; gap: 64px; height: 100%; align-items: start; }
+
+/* === 04 DADOS === */
+.metrics .v small { font-size: .5em; font-weight: 700; color: var(--muted); }
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 56px; }
+.twin .card h3 { font: 700 34px var(--font-display); color: var(--ink); margin-bottom: 12px; display: flex; gap: 14px; align-items: center; }
+.twin .card h3 svg { width: 40px; height: 40px; color: var(--blue); }
+.twin .card p { font-size: 28px; color: var(--text); }
+.taki { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; margin-top: 14px; font-size: 26px; }
+.taki span { color: var(--muted); }
+.taki b { font: 800 30px var(--font-display); color: var(--green-dk); text-align: right; }
+.taki b.lo { color: var(--red); }
+
+/* === 06 PREPARACAO === */
+.chevrons.five { grid-template-columns: repeat(5, 1fr); }
+.chevrons.five .chev { font-size: 29px; }
+.chev-desc.five { grid-template-columns: repeat(5, 1fr); font-size: 23px; min-height: 110px; }
+.chev-desc.five div { padding-right: 26px; }
+.prep-row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 34px; }
+.prep-row h3 { font: 700 30px var(--font-display); color: var(--ink); margin-bottom: 10px; }
+.prep-row p { font-size: 26px; }
+.formula { font: 700 30px var(--font-mono); color: var(--blue); margin: 6px 0 10px; }
+.dark-card h3 { color: #fff; }
+.base-tab { width: 100%; border-collapse: collapse; font-size: 25px; }
+.base-tab th { text-align: left; font: 700 19px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--blue-lt); padding: 0 0 10px; }
+.base-tab td { padding: 12px 0; border-top: 1px solid #ffffff26; color: #fff; font-variant-numeric: tabular-nums; }
+.base-tab td:first-child { font-weight: 800; }
+
+/* === 07 MODELOS === */
+.fam { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.fam .layer { min-height: 250px; cursor: default; }
+.fam .layer small { display: block; font: 700 18px var(--font-body); letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-bottom: 10px; }
+.layer.rf { background: var(--green); }
+.win { display: inline-block; margin-top: 16px; background: #ffffff33; padding: 6px 16px; border-radius: 999px; font: 700 20px var(--font-body); }
+
+/* === 08 TAREFA A === */
+.res { display: grid; grid-template-columns: 760px 1fr; gap: 56px; align-items: start; }
+table.cmp.res-tab td { font-variant-numeric: tabular-nums; }
+table.cmp.res-tab th:last-child { background: var(--ink); }
+table.cmp.res-tab tr.best td { background: #ECFDF5; color: var(--green-dk); font-weight: 800; }
+table.cmp.res-tab tr.base td { color: var(--muted); }
+.big-line { margin-top: 34px; display: flex; align-items: baseline; gap: 22px; }
+.big-line .v { font: 800 110px/1 var(--font-display); color: var(--green); font-variant-numeric: tabular-nums; }
+.big-line .l { font-size: 28px; color: var(--muted); }
+
+/* === 09 ERROS A: barras por gênero === */
+.bars { display: grid; gap: 30px; margin-top: 18px; }
+.bar-row { display: grid; grid-template-columns: 210px 1fr 120px; align-items: center; gap: 24px; font: 700 30px var(--font-display); color: var(--ink); }
+.bar-row .track { height: 46px; background: var(--tint); border-radius: 10px; overflow: hidden; }
+.bar-row .fill { height: 100%; width: 0; background: var(--blue); border-radius: 10px; transition: width 1.1s var(--ease); }
+.visible .bar-row .fill { width: var(--w); }
+.visible .bar-row:nth-child(2) .fill { transition-delay: .12s; } .visible .bar-row:nth-child(3) .fill { transition-delay: .24s; } .visible .bar-row:nth-child(4) .fill { transition-delay: .36s; }
+.bar-row.top .fill { background: var(--green); } .bar-row.low .fill { background: var(--red); }
+.bar-row b { font: 800 36px var(--font-display); text-align: right; font-variant-numeric: tabular-nums; }
+.bar-row.low b { color: var(--red); }
+.case { margin-top: 26px; }
+.case h3 { font: 700 30px var(--font-display); color: var(--ink); display: flex; gap: 14px; align-items: center; }
+.case h3 svg { width: 36px; height: 36px; color: var(--blue); }
+.case p { font-size: 27px; margin-top: 8px; }
+
+/* === 10 TAREFA B: simulador de limiar === */
+.thr { display: grid; grid-template-columns: 1fr 860px; gap: 56px; align-items: start; }
+.thr .cmp-toggle button { font-size: 24px; padding: 14px 30px; }
+.thr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.stat { background: var(--tint); border-radius: 16px; padding: 22px 26px; }
+.stat .v { font: 800 60px/1 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; transition: color .3s; }
+.stat .l { font-size: 21px; color: var(--muted); margin-top: 10px; line-height: 1.3; }
+.stat.good .v { color: var(--green-dk); } .stat.bad .v { color: var(--red); }
+.thr-note { margin-top: 22px; font-size: 25px; color: var(--text); min-height: 76px; }
+.thr-note b { color: var(--ink); }
+.rank { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+.rank .stat { background: var(--ink); }
+.rank .stat .v { color: var(--blue-lt); }
+.rank .stat .l { color: var(--on-dark); }
+
+/* === 11 ERROS B === */
+.comp li small { display: block; color: var(--muted); font-size: 23px; }
+.comp .fp h3 { background: var(--red); }
+
+/* === 12 IMPORTANCIA === */
+.cut { width: 100%; border-collapse: collapse; font-size: 27px; margin-top: 10px; }
+.cut th { text-align: right; font: 700 19px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 12px; }
+.cut th:first-child, .cut td:first-child { text-align: left; }
+.cut td { text-align: right; padding: 14px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.cut tr.cur td { font-weight: 800; color: var(--ink); }
+.cut td.x { font: 800 30px var(--font-display); color: var(--green-dk); }
+
+/* === 13 PLAYLIST === */
+.pl { display: grid; grid-template-columns: 1060px 1fr; gap: 48px; height: 100%; }
+.pl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
+.song { border: 0; text-align: left; background: var(--tint); border-radius: 12px; padding: 0 18px; height: 66px; display: grid; align-content: center; transition: background .25s, transform .25s var(--ease); min-width: 0; }
+.song:hover { transform: translateY(-2px); }
+.song b { font: 700 20px var(--font-display); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song small { font-size: 17px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song.on { background: var(--ink); } .song.on b { color: #fff; } .song.on small { color: var(--on-dark); }
+.pl-card { display: grid; align-content: start; gap: 22px; }
+.pl-card .who b { display: block; font: 700 38px/1.15 var(--font-display); }
+.pl-card .who span { font-size: 24px; color: var(--on-dark); }
+.pl-card .lbl { font: 700 18px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--blue-lt); }
+.pl-card .val { font: 700 30px var(--font-display); margin-top: 4px; display: flex; justify-content: space-between; gap: 16px; }
+.pl-card .val em { font-style: normal; font-size: 24px; }
+.ok { color: #6EE7B7; } .no { color: #FCA5A5; }
+.meter { height: 20px; background: #ffffff1f; border-radius: 10px; position: relative; margin-top: 10px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: var(--blue-lt); transition: width .6s var(--ease); }
+.meter .mark { position: absolute; top: -8px; bottom: -8px; width: 4px; background: #fff; left: 60%; border-radius: 2px; }
+.meter .mark::after { content: "limiar 0,60"; position: absolute; top: -28px; left: -46px; font: 700 16px var(--font-body); color: var(--on-dark); white-space: nowrap; }
+.pl-sum { font-size: 23px; color: var(--on-dark); border-top: 1px solid #ffffff26; padding-top: 18px; }
+.pl-sum b { color: #fff; }
+
+/* === 14 CONCLUSAO / 15 VEREDITO === */
+.next { margin-top: 36px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 26px; color: var(--muted); }
+.verdict { position: absolute; left: 140px; right: 200px; top: 300px; border-left: 9px solid var(--green); padding-left: 56px; }
+.verdict .kicker { color: var(--blue-lt); }
+.verdict p { font: 700 72px/1.18 var(--font-display); color: #fff; margin-top: 24px; letter-spacing: -0.01em; }
+.verdict p em { font-style: normal; color: var(--blue-lt); }
+.verdict .sub2 { font: 500 34px/1.45 var(--font-body); color: var(--on-dark); margin-top: 34px; max-width: 1400px; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ============ 01 · CAPA ============ -->
+<section class="slide dark" data-title="Capa">
+  <div class="cover-band">
+    <img class="ufmt" src="assets/ufmt.png" alt="Logotipo da UFMT">
+    <img class="ic" src="assets/ic.png" alt="Logotipo do Instituto de Computação">
+  </div>
+  <div class="wave" aria-hidden="true">
+    <span style="--h:120px;--d:0s"></span><span style="--h:220px;--d:.2s"></span><span style="--h:160px;--d:.4s"></span><span style="--h:280px;--d:.1s"></span><span style="--h:190px;--d:.5s"></span><span style="--h:250px;--d:.3s"></span><span style="--h:130px;--d:.6s"></span><span style="--h:210px;--d:.15s"></span><span style="--h:90px;--d:.45s"></span><span style="--h:170px;--d:.25s"></span>
+  </div>
+  <div class="cover-title">
+    <div class="brand reveal d1">Spotify Detective</div>
+    <div class="sub reveal d2">O áudio entrega o gênero e o sucesso?</div>
+    <div class="event reveal d3">Projeto final de Mineração de Dados</div>
+  </div>
+  <div class="people reveal d4">
+    <div><b>Discentes:</b> Aluno(a) 1 · Aluno(a) 2 · Aluno(a) 3</div>
+    <div><b>Docente:</b> Professor(a)</div>
+  </div>
+  <div class="cover-date reveal d5">Dezembro de 2026</div>
+</section>
+
+<!-- ============ 02 · AGENDA ============ -->
+<section class="slide" data-title="Agenda">
+  <div class="agenda-side"><h2>Agenda</h2><div class="rule"></div></div>
+  <nav class="agenda" aria-label="Agenda">
+    <button class="reveal d1" data-goto="3"><span class="n">1</span><span><span class="t">A pergunta e os dados</span><br><span class="s">Três tarefas e uma base cheia de repetições</span></span><span class="go">Ir →</span></button>
+    <button class="reveal d2" data-goto="6"><span class="n">2</span><span><span class="t">Preparação</span><br><span class="s">Duplicatas, conflitos e a variável nova</span></span><span class="go">Ir →</span></button>
+    <button class="reveal d3" data-goto="7"><span class="n">3</span><span><span class="t">Modelos e validação</span><br><span class="s">Três famílias, grid search e métricas</span></span><span class="go">Ir →</span></button>
+    <button class="reveal d4" data-goto="8"><span class="n">4</span><span><span class="t">Tarefa A: gênero</span><br><span class="s">Resultados e onde o modelo erra</span></span><span class="go">Ir →</span></button>
+    <button class="reveal d5" data-goto="10"><span class="n">5</span><span><span class="t">Tarefa B: hit</span><br><span class="s">Classe rara, limiar e importância</span></span><span class="go">Ir →</span></button>
+    <button class="reveal d6" data-goto="13"><span class="n">6</span><span><span class="t">Playlist e conclusão</span><br><span class="s">Tarefa C e o veredito do detetive</span></span><span class="go">Ir →</span></button>
+  </nav>
+  <div class="foot"><span></span><span class="pg">2</span></div>
+</section>
+
+<!-- ============ 03 · A PERGUNTA ============ -->
+<section class="slide dark" data-title="A pergunta">
+  <header class="head"><div class="kicker">1 · A pergunta</div><h2 class="title">Dá para reconhecer uma música só pelos números do áudio?</h2><div class="rule"></div></header>
+  <div class="pillars">
+    <div class="pillar reveal d1"><div class="orb"><svg class="ico"><use href="#i-layout"/></svg></div><h3>A · Gênero</h3><p>Clássica, Hip-hop, Rock e Hard rock, com dois gêneros vizinhos de propósito</p></div>
+    <div class="pillar reveal d2"><div class="orb"><svg class="ico"><use href="#i-award"/></svg></div><h3>B · Hit</h3><p>Popularidade igual ou maior que 70, uma classe rara</p></div>
+    <div class="pillar reveal d3"><div class="orb"><svg class="ico"><use href="#i-play"/></svg></div><h3>C · Playlist</h3><p>Os dois modelos aplicados a 25 músicas escolhidas pelo grupo</p></div>
+  </div>
+  <div class="foot"><span></span><span class="pg">3</span></div>
+</section>
+
+<!-- ============ 04 · DADOS ============ -->
+<section class="slide" data-title="Dados">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">1 · Os dados</div><h2 class="title">Primeira pista: uma linha não é uma música</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="metrics">
+      <div class="metric reveal d1"><div class="v"><span data-count="114000">0</span></div><div class="l">linhas no Spotify Tracks Dataset, em 114 gêneros</div></div>
+      <div class="metric reveal d2"><div class="v"><span data-count="89741">0</span></div><div class="l">identificadores de faixa (track_id) distintos</div></div>
+      <div class="metric reveal d3"><div class="v"><span data-count="78916">0</span></div><div class="l">músicas de verdade (artista + título)</div></div>
+    </div>
+    <div class="twin">
+      <div class="card reveal d4"><h3><svg class="ico"><use href="#i-files"/></svg>A mesma faixa em vários gêneros</h3><p>16.299 track_ids aparecem em mais de um gênero, e 6.250 músicas têm mais de um track_id (álbum, coletânea, single).</p></div>
+      <div class="card reveal d5"><h3><svg class="ico"><use href="#i-alert"/></svg>Por que isso importa</h3>
+        <div class="taki"><span>“Taki Taki (with Selena Gomez…)”</span><b>76</b><span>“Taki Taki” numa coletânea</span><b class="lo">2</b></div>
+        <p class="small muted" style="margin-top:10px">Mesma música, duas popularidades. Uma no treino e outra no teste vira cola.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">4</span></div>
+</section>
+
+<!-- ============ 05 · EXPLORACAO ============ -->
+<section class="slide" data-title="Exploração">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">1 · Análise exploratória</div><h2 class="title">Clássica se entrega; Rock fica no meio do caminho</h2><div class="rule"></div></header>
+  <div class="body split">
+    <figure class="fig reveal d1"><img class="zoomable" src="assets/fig1.png" alt="Energia por gênero e distribuição da popularidade"><figcaption>Dados de treino. Clique para ampliar.</figcaption></figure>
+    <ul class="alist">
+      <li class="reveal d2"><svg class="ico"><use href="#i-chart"/></svg><span><b>Energia mediana:</b> 0,14 na Clássica contra 0,84 no Hard rock</span></li>
+      <li class="reveal d3"><svg class="ico"><use href="#i-msg"/></svg><span><b>Hip-hop</b> se destaca pela fala e pela dançabilidade</span></li>
+      <li class="reveal d4"><svg class="ico"><use href="#i-filter"/></svg><span><b>Rock</b> divide energia com o Hip-hop e perfil com o Hard rock</span></li>
+      <li class="reveal d5"><svg class="ico"><use href="#i-award"/></svg><span>Só <b>3,78%</b> das músicas passam do corte de 70</span></li>
+    </ul>
+  </div>
+  <div class="foot"><span></span><span class="pg">5</span></div>
+</section>
+
+<!-- ============ 06 · PREPARACAO ============ -->
+<section class="slide" data-title="Preparação">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">2 · Preparação</div><h2 class="title">Limpar antes de dividir, para o teste não vazar</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="chevrons five" id="chevs">
+      <button class="chev reveal d1">Chave única</button><button class="chev reveal d2">Conflitos</button><button class="chev reveal d3">Uma versão</button><button class="chev reveal d4">Divisão</button><button class="chev reveal d5">Pipeline</button>
+    </div>
+    <div class="chev-desc five" id="chevDesc">
+      <div>Artista + título, sem “(feat.)” nem “Remastered”</div>
+      <div>40 músicas em mais de um dos 4 gêneros saem da tarefa A</div>
+      <div>Uma linha por música: a versão mais popular</div>
+      <div>80% treino e 20% teste, estratificado, semente 42</div>
+      <div>Imputação, one-hot e padronização ajustados só no treino</div>
+    </div>
+    <div class="prep-row">
+      <div class="card reveal d6"><h3>Variável nova</h3><div class="formula">dança × energia</div><p>Música de festa é as duas coisas ao mesmo tempo. O produto só fica alto quando ambas são altas.</p></div>
+      <div class="panel-dark dark-card reveal d7">
+        <table class="base-tab"><thead><tr><th>Tarefa</th><th>Músicas</th><th>Treino</th><th>Teste</th><th>Minoritária</th></tr></thead>
+          <tbody><tr><td>A · Gênero</td><td>2.815</td><td>2.252</td><td>563</td><td>Rock: 526</td></tr><tr><td>B · Hit</td><td>78.915</td><td>63.132</td><td>15.783</td><td>Hit: 3,78%</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">6</span></div>
+</section>
+
+<!-- ============ 07 · MODELOS ============ -->
+<section class="slide" data-title="Modelos">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">3 · Modelos e validação</div><h2 class="title">Três famílias, escolhidas só com os dados de treino</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="fam">
+      <div class="layer fe reveal d1"><small>Linear</small><h3><svg class="ico"><use href="#i-chart"/></svg>Regressão Logística</h3><p>Pesos por atributo, fácil de interpretar</p></div>
+      <div class="layer api reveal d2"><small>Vizinhança</small><h3><svg class="ico"><use href="#i-sitemap"/></svg>k-NN</h3><p>Uma música se parece com as vizinhas</p></div>
+      <div class="layer rf reveal d3"><small>Conjunto de árvores</small><h3><svg class="ico"><use href="#i-stack"/></svg>Random Forest</h3><p>Muitas árvores votando<br><span class="win">venceu nas duas tarefas</span></p></div>
+    </div>
+    <div class="infra reveal d4">
+      <div><svg class="ico"><use href="#i-filter"/></svg><b>GridSearchCV</b><span>5 dobras estratificadas, só no treino</span></div>
+      <div><svg class="ico"><use href="#i-stack"/></svg><b>29 configurações</b><span>145 ajustes no total</span></div>
+      <div><svg class="ico"><use href="#i-layout"/></svg><b>A: F1 macro</b><span>mesmo peso para cada gênero</span></div>
+      <div><svg class="ico"><use href="#i-award"/></svg><b>B: precisão média</b><span>acurácia engana: 96% chutando “não”</span></div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">7</span></div>
+</section>
+
+<!-- ============ 08 · TAREFA A ============ -->
+<section class="slide" data-title="Tarefa A">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">4 · Tarefa A: gênero</div><h2 class="title">Random Forest acerta 73% das músicas do teste</h2><div class="rule"></div></header>
+  <div class="body res">
+    <div class="reveal d1">
+      <table class="cmp res-tab">
+        <thead><tr><th>Modelo</th><th>Acurácia</th><th>F1 macro</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>Random Forest</td><td>0,732</td><td>0,703</td></tr>
+          <tr><td>Regressão Logística</td><td>0,735</td><td>0,695</td></tr>
+          <tr><td>k-NN</td><td>0,709</td><td>0,684</td></tr>
+          <tr class="base"><td>Baseline</td><td>0,284</td><td>0,111</td></tr>
+        </tbody>
+      </table>
+      <div class="big-line reveal d3"><span class="v">6×</span><span class="l">o F1 do baseline, com os três modelos próximos entre si</span></div>
+    </div>
+    <figure class="fig reveal d2"><img class="zoomable" src="assets/fig2.png" alt="F1 macro por modelo e matriz de confusão da Random Forest"><figcaption>563 músicas de teste. Na matriz, cada linha soma 100%.</figcaption></figure>
+  </div>
+  <div class="foot"><span></span><span class="pg">8</span></div>
+</section>
+
+<!-- ============ 09 · ERROS A ============ -->
+<section class="slide" data-title="Onde erra">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">4 · Tarefa A: onde o modelo erra</div><h2 class="title">Gêneros distantes são fáceis; vizinhos se confundem</h2><div class="rule"></div></header>
+  <div class="body split" style="grid-template-columns: 1000px 1fr;">
+    <div>
+      <div class="kicker" style="color:var(--muted)">F1 por gênero no teste</div>
+      <div class="bars">
+        <div class="bar-row top"><span>Clássica</span><div class="track"><div class="fill" style="--w:92%"></div></div><b>0,92</b></div>
+        <div class="bar-row"><span>Hip-hop</span><div class="track"><div class="fill" style="--w:78%"></div></div><b>0,78</b></div>
+        <div class="bar-row"><span>Hard rock</span><div class="track"><div class="fill" style="--w:70%"></div></div><b>0,70</b></div>
+        <div class="bar-row low"><span>Rock</span><div class="track"><div class="fill" style="--w:41%"></div></div><b>0,41</b></div>
+      </div>
+      <div class="quote reveal d3" style="margin-top:44px;font-size:32px">42 das 105 músicas de Rock viraram Hard rock: cerca de 40%.</div>
+    </div>
+    <div>
+      <div class="case reveal d2"><h3><svg class="ico"><use href="#i-eye"/></svg>Caso para o detetive</h3><p>“Fury Of The Storm” (DragonForce) e “Pull Me Under” (Dream Theater) estão como <b>Clássica</b> no CSV.</p><p>O modelo viu energia acima de 0,9 e disse <b>Hard rock</b>. Com razão.</p></div>
+      <div class="gap reveal d4" style="margin-top:34px">Às vezes o erro está no <b>rótulo</b>, não no modelo.</div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">9</span></div>
+</section>
+
+<!-- ============ 10 · TAREFA B ============ -->
+<section class="slide" data-title="Tarefa B">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">5 · Tarefa B: hit</div><h2 class="title">Ordena bem, decide mal: o limiar faz diferença</h2><div class="rule"></div></header>
+  <div class="body thr">
+    <div>
+      <div class="rank reveal d1">
+        <div class="stat"><div class="v">0,112</div><div class="l">precisão média, quase 3× o acaso (0,038)</div></div>
+        <div class="stat"><div class="v">0,750</div><div class="l">ROC-AUC da Random Forest no teste</div></div>
+      </div>
+      <div class="cmp-toggle reveal d2" id="thrToggle"><button data-k="0">Limiar padrão 0,5</button><button data-k="1">Limiar ajustado 0,60</button></div>
+      <div class="thr-stats reveal d3">
+        <div class="stat"><div class="v" id="tPrev">1.804</div><div class="l">músicas marcadas como hit</div></div>
+        <div class="stat good"><div class="v" id="tTp">203</div><div class="l">hits encontrados, de 597</div></div>
+        <div class="stat bad"><div class="v" id="tFp">1.601</div><div class="l">alarmes falsos</div></div>
+        <div class="stat"><div class="v" id="tP">0,113</div><div class="l">precisão do hit</div></div>
+        <div class="stat"><div class="v" id="tR">0,340</div><div class="l">revocação do hit</div></div>
+        <div class="stat"><div class="v" id="tF">0,169</div><div class="l">F1 do hit</div></div>
+      </div>
+      <p class="thr-note" id="tNote"></p>
+    </div>
+    <figure class="fig reveal d4"><img class="zoomable" src="assets/fig3.png" alt="Matriz de confusão de hit e curvas precisão-revocação"><figcaption>Limiar escolhido na validação cruzada, sem olhar o teste.</figcaption></figure>
+  </div>
+  <div class="foot"><span></span><span class="pg">10</span></div>
+</section>
+
+<!-- ============ 11 · ERROS B ============ -->
+<section class="slide" data-title="Erros de hit">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">5 · Tarefa B: os erros</div><h2 class="title">O modelo aprendeu que “hit é música de festa”</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="comp" style="margin-top:0">
+      <div class="fp reveal d1"><h3><svg class="ico"><use href="#i-alert"/></svg>Falsos positivos: cara de hit</h3>
+        <ul><li><span>Reggaeton, latin e EDM<small>dançantes, altos e energéticos</small></span></li><li><span>“SÚBELE EL VOLUMEN” (Daddy Yankee)<small>popularidade 65, logo abaixo do corte</small></span></li><li><span>“My Way” (Fetty Wap)<small>popularidade 66</small></span></li></ul></div>
+      <div class="reveal d2"><h3><svg class="ico"><use href="#i-eye"/></svg>Falsos negativos: hits calmos</h3>
+        <ul><li><span>“River Flows In You” (Yiruma)<small>popularidade 71, chance prevista de 1%</small></span></li><li><span>“Cornfield Chase” (Hans Zimmer)<small>popularidade 74</small></span></li><li><span>“Una Mattina” (Ludovico Einaudi)<small>popularidade 70</small></span></li></ul></div>
+    </div>
+    <div class="quote reveal d3" style="margin-top:44px">Vale para a maioria dos casos, mas não para piano e trilha sonora.</div>
+  </div>
+  <div class="foot"><span></span><span class="pg">11</span></div>
+</section>
+
+<!-- ============ 12 · IMPORTANCIA ============ -->
+<section class="slide" data-title="Importância">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">5 · O que pesa na decisão</div><h2 class="title">Acústica lidera nas duas tarefas</h2><div class="rule"></div></header>
+  <div class="body split" style="grid-template-columns: 1060px 1fr;">
+    <div>
+      <figure class="fig reveal d1"><img class="zoomable" src="assets/fig4.png" alt="Cinco atributos mais importantes por permutação em cada tarefa"><figcaption>Importância por permutação no teste: quanto o escore cai ao embaralhar o atributo.</figcaption></figure>
+      <p class="small muted reveal d3" style="margin-top:22px">Mostra do que o modelo depende, não o que causa sucesso. A variável nova ajudou pouco (+0,003 no F1).</p>
+    </div>
+    <div class="reveal d2">
+      <div class="kicker">E se o corte de hit mudar?</div>
+      <table class="cut">
+        <thead><tr><th>Corte</th><th>% hits</th><th>AP</th><th>× acaso</th></tr></thead>
+        <tbody><tr><td>60</td><td>11,6%</td><td>0,196</td><td class="x">1,7×</td></tr><tr class="cur"><td>70</td><td>3,8%</td><td>0,099</td><td class="x">2,6×</td></tr><tr><td>80</td><td>0,8%</td><td>0,037</td><td class="x">4,8×</td></tr></tbody>
+      </table>
+      <p class="small" style="margin-top:22px">Grandes sucessos têm um perfil de áudio mais marcado que os “quase hits”.</p>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">12</span></div>
+</section>
+
+<!-- ============ 13 · PLAYLIST ============ -->
+<section class="slide" data-title="Playlist">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">6 · Tarefa C: playlist misteriosa</div><h2 class="title">Clique numa música e veja o que o modelo acha</h2><div class="rule"></div></header>
+  <div class="body pl">
+    <div class="pl-grid reveal d1" id="plGrid"></div>
+    <div class="panel-dark pl-card reveal d2" id="plCard">
+      <div class="who"><b id="plT"></b><span id="plA"></span></div>
+      <div><div class="lbl">Gênero no CSV</div><div class="val"><span id="plG"></span></div></div>
+      <div><div class="lbl">Gênero previsto</div><div class="val"><span id="plP"></span><em id="plPv"></em></div><div class="meter"><i id="plPc"></i></div></div>
+      <div><div class="lbl">Chance de hit</div><div class="val"><span id="plH"></span><em id="plHv"></em></div><div class="meter"><i id="plHc"></i><span class="mark"></span></div></div>
+      <div class="pl-sum"><b>Na playlist:</b> gênero certo em 13 de 14 (das que são de um dos 4 gêneros) · hit certo em 16 de 25. <span id="plTr"></span></div>
+    </div>
+  </div>
+  <div class="foot"><span></span><span class="pg">13</span></div>
+</section>
+
+<!-- ============ 14 · CONCLUSAO ============ -->
+<section class="slide" data-title="Conclusão">
+  <div class="rail"></div>
+  <header class="head"><div class="kicker">6 · Conclusão</div><h2 class="title">O que funcionou e o que não funcionou</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="comp" style="margin-top:0">
+      <div class="reveal d1"><h3><svg class="ico"><use href="#i-check"/></svg>Funcionou</h3>
+        <ul><li>Tratar duplicatas antes de dividir os dados</li><li>Toda a preparação dentro do pipeline</li><li>Escolher o limiar na validação</li><li>Separar gêneros distantes (Clássica: F1 0,92)</li></ul></div>
+      <div class="reveal d2"><h3 style="background:var(--red)"><svg class="ico"><use href="#i-alert"/></svg>Não funcionou tão bem</h3>
+        <ul><li>Rock contra Hard rock (F1 0,41 no Rock)</li><li>Hit só pelo áudio: 11 acertos a cada 100 alertas</li><li>Limites: 4 gêneros, rótulos com erro, popularidade é uma foto do momento</li></ul></div>
+    </div>
+    <div class="next reveal d3"><span>Próximos passos:</span><span class="chip">separar treino e teste por artista</span><span class="chip">gênero como atributo na tarefa B</span><span class="chip">gradient boosting</span></div>
+  </div>
+  <div class="foot"><span></span><span class="pg">14</span></div>
+</section>
+
+<!-- ============ 15 · VEREDITO ============ -->
+<section class="slide dark" data-title="Veredito">
+  <div class="verdict">
+    <div class="kicker reveal d1">O veredito do detetive</div>
+    <p class="reveal d2">Os números do áudio entregam o <em>estilo</em> de uma música, mas não o <em>sucesso</em> dela.</p>
+    <div class="sub2 reveal d3">Popularidade depende de artista, divulgação e momento, e nada disso está no arquivo.</div>
+  </div>
+  <div class="foot"><span></span><span class="pg">15</span></div>
+</section>
+
+<!-- ============ 16 · OBRIGADO ============ -->
+<section class="slide dark" data-title="Obrigado">
+  <div class="wave" aria-hidden="true" style="bottom:auto;top:300px">
+    <span style="--h:120px;--d:0s"></span><span style="--h:220px;--d:.2s"></span><span style="--h:160px;--d:.4s"></span><span style="--h:280px;--d:.1s"></span><span style="--h:190px;--d:.5s"></span><span style="--h:250px;--d:.3s"></span><span style="--h:130px;--d:.6s"></span>
+  </div>
+  <div class="thanks">
+    <h2 class="reveal d1">Obrigado!</h2>
+    <div class="who reveal d2">Perguntas?</div>
+    <div class="mail reveal d3">Código no Colab · análise completa no relatório</div>
+  </div>
+</section>
+
+<aside class="notes" id="notes" aria-live="polite"><div class="kicker">Anotações · tecla N</div><div id="notesText"></div></aside>
+</main>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Imagem ampliada" aria-modal="true">
+  <img alt="" draggable="false">
+  <div class="lb-tools">
+    <button id="lbOut" title="Diminuir (−)">−</button><span class="z" id="lbZoom">100%</span><button id="lbIn" title="Aumentar (+)">+</button>
+    <button id="lbReset" title="Ajustar (0)">⟲</button><button id="lbClose" title="Fechar (Esc)">✕</button>
+  </div>
+  <div class="lb-hint">Role ou use + e − para dar zoom · arraste para mover · Esc para fechar</div>
+</div>
+
+<nav class="deck-controls" aria-label="Navegação">
+  <button id="prevBtn" title="Anterior (←)">‹</button>
+  <span class="count" id="count">1 / 16</span>
+  <button id="nextBtn" title="Próximo (→)">›</button>
+  <button id="notesBtn" title="Anotações (N)">N</button>
+  <button id="fsBtn" title="Tela cheia (F)">⤢</button>
+</nav>
+
+<!-- === ICON SPRITE (tabler-filled) === -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-coin" viewBox="0 0 24 24"><path d="M17 3.34a10 10 0 1 1 -15 8.66l.005 -.324a10 10 0 0 1 14.995 -8.336zm-5 2.66a1 1 0 0 0 -1 1a3 3 0 1 0 0 6v2a1.024 1.024 0 0 1 -.866 -.398l-.068 -.101a1 1 0 0 0 -1.732 .998a3 3 0 0 0 2.505 1.5h.161a1 1 0 0 0 .883 .994l.117 .007a1 1 0 0 0 1 -1l.176 -.005a3 3 0 0 0 -.176 -5.995v-2c.358 -.012 .671 .14 .866 .398l.068 .101a1 1 0 0 0 1.732 -.998a3 3 0 0 0 -2.505 -1.501h-.161a1 1 0 0 0 -1 -1zm1 7a1 1 0 0 1 0 2v-2zm-2 -4v2a1 1 0 0 1 0 -2z" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5v3a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-6a3 3 0 0 1 3 -3v-3a5 5 0 0 1 5 -5m0 12a2 2 0 0 0 -1.995 1.85l-.005 .15a2 2 0 1 0 2 -2m0 -10a3 3 0 0 0 -3 3v3h6v-3a3 3 0 0 0 -3 -3" /></symbol>
+<symbol id="i-alarm" viewBox="0 0 24 24"><path d="M16 6.072a8 8 0 1 1 -11.995 7.213l-.005 -.285l.005 -.285a8 8 0 0 1 11.995 -6.643zm-4 2.928a1 1 0 0 0 -1 1v3l.007 .117a1 1 0 0 0 .993 .883h2l.117 -.007a1 1 0 0 0 .883 -.993l-.007 -.117a1 1 0 0 0 -.993 -.883h-1v-2l-.007 -.117a1 1 0 0 0 -.993 -.883z" />
+  <path d="M6.412 3.191a1 1 0 0 1 1.273 1.539l-.097 .08l-2.75 2a1 1 0 0 1 -1.273 -1.54l.097 -.08l2.75 -2z" />
+  <path d="M16.191 3.412a1 1 0 0 1 1.291 -.288l.106 .067l2.75 2a1 1 0 0 1 -1.07 1.685l-.106 -.067l-2.75 -2a1 1 0 0 1 -.22 -1.397z" /></symbol>
+<symbol id="i-files" viewBox="0 0 24 24"><path d="M11 2l3 .001v5.999a1 1 0 0 0 .883 .993l.117 .007h6v6a3 3 0 0 1 -3 3h-1v1a3 3 0 0 1 -3 3h-7a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3h1v-1a3 3 0 0 1 3 -3m-3 6h-1a1 1 0 0 0 -1 1v10a1 1 0 0 0 1 1h7a1 1 0 0 0 1 -1v-1h-4a3 3 0 0 1 -3 -3zm12.415 -1h-4.415v-4.415z" /></symbol>
+<symbol id="i-world" viewBox="0 0 24 24"><path d="M21.165 16a10 10 0 0 1 -8.434 5.973a1 1 0 0 0 .617 -.444a18 18 0 0 0 2.28 -5.528z" />
+  <path d="M8.372 16a18 18 0 0 0 2.28 5.53a1 1 0 0 0 .616 .443a10 10 0 0 1 -8.433 -5.973z" />
+  <path d="M13.57 16a16 16 0 0 1 -1.57 3.884a16 16 0 0 1 -1.57 -3.884" />
+  <path d="M8.034 10a18 18 0 0 0 0 4h-5.832a10 10 0 0 1 -.002 -4z" />
+  <path d="M13.952 10a16 16 0 0 1 0 4h-3.904a16 16 0 0 1 0 -4z" />
+  <path d="M21.8 10a10.05 10.05 0 0 1 -.002 4h-5.832c.149 -1.329 .149 -2.67 0 -4z" />
+  <path d="M11.267 2.027a1 1 0 0 0 -.615 .444a18 18 0 0 0 -2.28 5.529h-5.54a10.01 10.01 0 0 1 8.334 -5.967z" />
+  <path d="M12 4.116a16 16 0 0 1 1.57 3.885h-3.14c.34 -1.317 .85 -2.6 1.53 -3.817z" />
+  <path d="M12.733 2.026a10.01 10.01 0 0 1 8.435 5.974h-5.54a18 18 0 0 0 -2.28 -5.53a1 1 0 0 0 -.517 -.414z" /></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z" />
+  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z" />
+  <path d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z" />
+  <path d="M4.893 4.893a1 1 0 0 1 1.32 -.083l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 0 -1.414z" />
+  <path d="M17.693 4.893a1 1 0 0 1 1.497 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7z" />
+  <path d="M14 18a1 1 0 0 1 1 1a3 3 0 0 1 -6 0a1 1 0 0 1 .883 -.993l.117 -.007h4z" />
+  <path d="M12 6a6 6 0 0 1 3.6 10.8a1 1 0 0 1 -.471 .192l-.129 .008h-6a1 1 0 0 1 -.6 -.2a6 6 0 0 1 3.6 -10.8z" /></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 .3 -.714a6 6 0 0 1 8.213 -.176l.351 .328a4 4 0 0 0 5.272 0l.249 -.227c.61 -.483 1.527 -.097 1.61 .676l.005 .113v9a1 1 0 0 1 -.3 .714a6 6 0 0 1 -8.213 .176l-.351 -.328a4 4 0 0 0 -5.136 -.114v6.552a1 1 0 0 1 -1.993 .117l-.007 -.117v-16z" /></symbol>
+<symbol id="i-desktop" viewBox="0 0 24 24"><path d="M7 21a1 1 0 0 1 0 -2h1v-2h-4a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-4v2h1a1 1 0 0 1 0 2zm7 -4h-4v2h4z" /></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="M20.894 15.553a1 1 0 0 1 -.447 1.341l-8 4a1 1 0 0 1 -.894 0l-8 -4a1 1 0 0 1 .894 -1.788l7.553 3.774l7.554 -3.775a1 1 0 0 1 1.341 .447m0 -4a1 1 0 0 1 -.447 1.341l-8 4a1 1 0 0 1 -.894 0l-8 -4a1 1 0 0 1 .894 -1.788l7.552 3.775l7.554 -3.775a1 1 0 0 1 1.341 .447m-8.887 -8.552q .056 0 .111 .007l.111 .02l.086 .024l.012 .006l.012 .002l.029 .014l.05 .019l.016 .009l.012 .005l8 4a1 1 0 0 1 0 1.788l-8 4a1 1 0 0 1 -.894 0l-8 -4a1 1 0 0 1 0 -1.788l8 -4l.011 -.005l.018 -.01l.078 -.032l.011 -.002l.013 -.006l.086 -.024l.11 -.02l.056 -.005z" /></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4c4.29 0 7.863 2.429 10.665 7.154l.22 .379l.045 .1l.03 .083l.014 .055l.014 .082l.011 .1v.11l-.014 .111a.992 .992 0 0 1 -.026 .11l-.039 .108l-.036 .075l-.016 .03c-2.764 4.836 -6.3 7.38 -10.555 7.499l-.313 .004c-4.396 0 -8.037 -2.549 -10.868 -7.504a1 1 0 0 1 0 -.992c2.831 -4.955 6.472 -7.504 10.868 -7.504zm0 5a3 3 0 1 0 0 6a3 3 0 0 0 0 -6" /></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M14.235 19c.865 0 1.322 1.024 .745 1.668a3.992 3.992 0 0 1 -2.98 1.332a3.992 3.992 0 0 1 -2.98 -1.332c-.552 -.616 -.158 -1.579 .634 -1.661l.11 -.006h4.471z" />
+  <path d="M12 2c1.358 0 2.506 .903 2.875 2.141l.046 .171l.008 .043a8.013 8.013 0 0 1 4.024 6.069l.028 .287l.019 .289v2.931l.021 .136a3 3 0 0 0 1.143 1.847l.167 .117l.162 .099c.86 .487 .56 1.766 -.377 1.864l-.116 .006h-16c-1.028 0 -1.387 -1.364 -.493 -1.87a3 3 0 0 0 1.472 -2.063l.021 -.143l.001 -2.97a8 8 0 0 1 3.821 -6.454l.248 -.146l.01 -.043a3.003 3.003 0 0 1 2.562 -2.29l.182 -.017l.176 -.004z" /></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M17 3.34a10 10 0 1 1 -15 8.66l.005 -.324a10 10 0 0 1 14.995 -8.336m-6.293 5.953a1 1 0 0 0 -1.414 0l-2 2a1 1 0 0 0 0 1.414l2 2a1 1 0 0 0 1.414 0l.083 -.094a1 1 0 0 0 -.083 -1.32l-1.292 -1.293l1.292 -1.293a1 1 0 0 0 0 -1.414m4 0a1 1 0 0 0 -1.414 0l-.083 .094a1 1 0 0 0 .083 1.32l1.292 1.293l-1.292 1.293a1 1 0 0 0 1.414 1.414l2 -2a1 1 0 0 0 0 -1.414z" /></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><path d="M3 15.731c1.968 1.507 5.234 2.269 9 2.269c3.76 0 7.025 -.76 9 -2.252v2.252c0 2.425 -3.895 3.936 -8.693 3.998l-.307 .002c-4.938 0 -9 -1.523 -9 -4z" />
+  <path d="M3 9.731c1.968 1.507 5.234 2.269 9 2.269c3.76 0 7.025 -.76 9 -2.252v2.252c0 2.477 -4.062 4 -9 4c-4.798 0 -8.77 -1.438 -8.979 -3.795l-.016 -.101l-.005 -.104z" />
+  <path d="M12 2c1.041 0 2.044 .068 2.977 .198l.469 .071q .84 .14 1.586 .348l.44 .131l.075 .024a11 11 0 0 1 .805 .3l.199 .086q .535 .242 .967 .53q .165 .11 .313 .225a3.8 3.8 0 0 1 .669 .668l.091 .128q .07 .105 .129 .211l.07 .139q .163 .35 .2 .73l.01 .211c0 2.477 -4.062 4 -9 4c-4.798 0 -8.77 -1.438 -8.979 -3.795a1 1 0 0 1 -.021 -.205l.005 -.104l.016 -.1c.205 -2.306 4.01 -3.733 8.667 -3.794z" /></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M6 5.667a3.667 3.667 0 0 1 3.667 -3.667h8.666a3.667 3.667 0 0 1 3.667 3.667v8.666a3.667 3.667 0 0 1 -3.667 3.667h-8.666a3.667 3.667 0 0 1 -3.667 -3.667z" />
+  <path d="M2 9c0 -1.094 .533 -1.828 1.514 -2.374a1 1 0 1 1 .972 1.748c-.398 .221 -.486 .342 -.486 .626v10c0 .548 .452 1 1 1h9.998c.32 0 .618 -.154 .805 -.407l.065 -.1a1 1 0 1 1 1.738 .99a3 3 0 0 1 -2.606 1.517h-10c-1.652 0 -3 -1.348 -3 -3z" /></symbol>
+<symbol id="i-sitemap" viewBox="0 0 24 24"><path d="M2 16.667a2.667 2.667 0 0 1 2.667 -2.667h2.666a2.667 2.667 0 0 1 2.667 2.667v2.666a2.667 2.667 0 0 1 -2.667 2.667h-2.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M14 16.667a2.667 2.667 0 0 1 2.667 -2.667h2.666a2.667 2.667 0 0 1 2.667 2.667v2.666a2.667 2.667 0 0 1 -2.667 2.667h-2.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M8 4.667a2.667 2.667 0 0 1 2.667 -2.667h2.666a2.667 2.667 0 0 1 2.667 2.667v2.666a2.667 2.667 0 0 1 -2.667 2.667h-2.666a2.667 2.667 0 0 1 -2.667 -2.667z" />
+  <path d="M12 8a1 1 0 0 0 -1 1v2h-3c-1.645 0 -3 1.355 -3 3v1a1 1 0 0 0 1 1a1 1 0 0 0 1 -1v-1c0 -.564 .436 -1 1 -1h8c.564 0 1 .436 1 1v1a1 1 0 0 0 1 1a1 1 0 0 0 1 -1v-1c0 -1.645 -1.355 -3 -3 -3h-3v-2a1 1 0 0 0 -1 -1z" /></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M14.52 2c1.029 0 2.015 .409 2.742 1.136l3.602 3.602a3.877 3.877 0 0 1 0 5.483l-2.643 2.643a3.88 3.88 0 0 1 -4.941 .452l-.105 -.078l-5.882 5.883a3 3 0 0 1 -1.68 .843l-.22 .027l-.221 .009h-1.172c-1.014 0 -1.867 -.759 -1.991 -1.823l-.009 -.177v-1.172c0 -.704 .248 -1.386 .73 -1.96l.149 -.161l.414 -.414a1 1 0 0 1 .707 -.293h1v-1a1 1 0 0 1 .883 -.993l.117 -.007h1v-1a1 1 0 0 1 .206 -.608l.087 -.1l1.468 -1.469l-.076 -.103a3.9 3.9 0 0 1 -.678 -1.963l-.007 -.236c0 -1.029 .409 -2.015 1.136 -2.742l2.643 -2.643a3.88 3.88 0 0 1 2.741 -1.136m.495 5h-.02a2 2 0 1 0 0 4h.02a2 2 0 1 0 0 -4" /></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M5.315 2.1c.791 -.113 1.9 .145 3.333 .966l.272 .161l.16 .1l.397 -.083a13.3 13.3 0 0 1 4.59 -.08l.456 .08l.396 .083l.161 -.1c1.385 -.84 2.487 -1.17 3.322 -1.148l.164 .008l.147 .017l.076 .014l.05 .011l.144 .047a1 1 0 0 1 .53 .514a5.2 5.2 0 0 1 .397 2.91l-.047 .267l-.046 .196l.123 .163c.574 .795 .93 1.728 1.03 2.707l.023 .295l.007 .272c0 3.855 -1.659 5.883 -4.644 6.68l-.245 .061l-.132 .029l.014 .161l.008 .157l.004 .365l-.002 .213l-.003 3.834a1 1 0 0 1 -.883 .993l-.117 .007h-6a1 1 0 0 1 -.993 -.883l-.007 -.117v-.734c-1.818 .26 -3.03 -.424 -4.11 -1.878l-.535 -.766c-.28 -.396 -.455 -.579 -.589 -.644l-.048 -.019a1 1 0 0 1 .564 -1.918c.642 .188 1.074 .568 1.57 1.239l.538 .769c.76 1.079 1.36 1.459 2.609 1.191l.001 -.678l-.018 -.168a5.03 5.03 0 0 1 -.021 -.824l.017 -.185l.019 -.12l-.108 -.024c-2.976 -.71 -4.703 -2.573 -4.875 -6.139l-.01 -.31l-.004 -.292a5.6 5.6 0 0 1 .908 -3.051l.152 -.222l.122 -.163l-.045 -.196a5.2 5.2 0 0 1 .145 -2.642l.1 -.282l.106 -.253a1 1 0 0 1 .529 -.514l.144 -.047l.154 -.03z" /></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z" /></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M12 2l.117 .007a1 1 0 0 1 .876 .876l.007 .117v4l.005 .15a2 2 0 0 0 1.838 1.844l.157 .006h4l.117 .007a1 1 0 0 1 .876 .876l.007 .117v9a3 3 0 0 1 -2.824 2.995l-.176 .005h-10a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-14a3 3 0 0 1 2.824 -2.995l.176 -.005zm3 14h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m0 -4h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m-5 -4h-1a1 1 0 1 0 0 2h1a1 1 0 0 0 0 -2" />
+  <path d="M19 7h-4l-.001 -4.001z" /></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M17 2a3 3 0 0 1 3 3v16a1 1 0 0 1 -1.555 .832l-2.318 -1.545l-1.42 1.42a1 1 0 0 1 -1.32 .083l-.094 -.083l-1.293 -1.292l-1.293 1.292a1 1 0 0 1 -1.32 .083l-.094 -.083l-1.421 -1.42l-2.317 1.545l-.019 .012l-.054 .03l-.028 .017l-.054 .023l-.05 .023l-.049 .015l-.06 .019l-.052 .009l-.057 .011l-.084 .006l-.026 .003h-.022l-.049 -.003h-.039l-.013 -.003h-.016l-.041 -.008l-.038 -.005l-.015 -.005l-.018 -.002l-.034 -.011l-.04 -.01l-.019 -.007l-.015 -.004l-.029 -.013l-.04 -.015l-.021 -.011l-.013 -.005l-.028 -.016l-.036 -.018l-.014 -.01l-.018 -.01l-.038 -.027l-.022 -.014l-.01 -.009l-.02 -.014l-.045 -.041l-.012 -.008l-.024 -.024l-.035 -.039l-.02 -.02l-.007 -.011l-.011 -.012l-.032 -.045l-.02 -.025l-.012 -.019l-.03 -.054l-.017 -.028l-.023 -.054l-.023 -.05a1 1 0 0 1 -.034 -.108l-.01 -.057l-.01 -.053l-.009 -.132v-16a3 3 0 0 1 3 -3zm-5 3a1 1 0 0 0 -1 1a3 3 0 1 0 0 6v2c-.403 .013 -.75 -.18 -.934 -.5a1 1 0 0 0 -1.732 1a3 3 0 0 0 2.505 1.5l.161 -.001a1 1 0 1 0 2 .001l.176 -.005a3 3 0 0 0 -.176 -5.995v-2c.403 -.013 .75 .18 .934 .5a1 1 0 0 0 1.732 -1a3 3 0 0 0 -2.505 -1.5h-.161a1 1 0 0 0 -1 -1m1 7a1 1 0 0 1 0 2zm-2 -4v2a1 1 0 0 1 0 -2" /></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M11.998 2l.118 .007l.059 .008l.061 .013l.111 .034a.993 .993 0 0 1 .217 .112l.104 .082l.255 .218a11 11 0 0 0 7.189 2.537l.342 -.01a1 1 0 0 1 1.005 .717a13 13 0 0 1 -9.208 16.25a1 1 0 0 1 -.502 0a13 13 0 0 1 -9.209 -16.25a1 1 0 0 1 1.005 -.717a11 11 0 0 0 7.531 -2.527l.263 -.225l.096 -.075a.993 .993 0 0 1 .217 -.112l.112 -.034a.97 .97 0 0 1 .119 -.021l.115 -.007zm3.71 7.293a1 1 0 0 0 -1.415 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" /></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M16 2a1 1 0 0 1 .993 .883l.007 .117v1h1a3 3 0 0 1 2.995 2.824l.005 .176v12a3 3 0 0 1 -2.824 2.995l-.176 .005h-12a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-12a3 3 0 0 1 2.824 -2.995l.176 -.005h1v-1a1 1 0 0 1 1.993 -.117l.007 .117v1h6v-1a1 1 0 0 1 1 -1m3 8h-14v8.625c0 .705 .386 1.286 .883 1.366l.117 .009h12c.513 0 .936 -.53 .993 -1.215l.007 -.16zm-9 4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z" /></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M18 3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-4.724l-4.762 2.857a1 1 0 0 1 -1.508 -.743l-.006 -.114v-2h-1a4 4 0 0 1 -3.995 -3.8l-.005 -.2v-8a4 4 0 0 1 4 -4zm-4 9h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m2 -4h-8a1 1 0 1 0 0 2h8a1 1 0 0 0 0 -2" /></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="M17.997 4.17a3 3 0 0 1 2.003 2.83v12a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 2.003 -2.83a4 4 0 0 0 3.997 3.83h4a4 4 0 0 0 3.98 -3.597zm-8.987 10.83h-.01a1 1 0 0 0 -.117 1.993l.127 .007a1 1 0 0 0 0 -2m5.99 0h-2a1 1 0 0 0 0 2h2a1 1 0 0 0 0 -2m-5.99 -4h-.01a1 1 0 0 0 -.117 1.993l.127 .007a1 1 0 0 0 0 -2m5.99 0h-2a1 1 0 0 0 0 2h2a1 1 0 0 0 0 -2m-1 -9a2 2 0 1 1 0 4h-4a2 2 0 1 1 0 -4z" /></symbol>
+<symbol id="i-clipcheck" viewBox="0 0 24 24"><path d="M17.997 4.17a3 3 0 0 1 2.003 2.83v12a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 2.003 -2.83a4 4 0 0 0 3.997 3.83h4a4 4 0 0 0 3.98 -3.597zm-3.704 7.123l-3.293 3.292l-1.293 -1.292a1 1 0 1 0 -1.414 1.414l2 2a1 1 0 0 0 1.414 0l4 -4a1 1 0 0 0 -1.414 -1.414m-.293 -9.293a2 2 0 1 1 0 4h-4a2 2 0 1 1 0 -4z" /></symbol>
+<symbol id="i-layout" viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zm0 12a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2zm10 -4a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2zm0 -8a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2v-2a2 2 0 0 1 2 -2z" /></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M20 3h-16a1 1 0 0 0 -1 1v2.227l.008 .223a3 3 0 0 0 .772 1.795l4.22 4.641v8.114a1 1 0 0 0 1.316 .949l6 -2l.108 -.043a1 1 0 0 0 .576 -.906v-6.586l4.121 -4.12a3 3 0 0 0 .879 -2.123v-2.171a1 1 0 0 0 -1 -1z" /></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 1 -5 5l.005 -.217a5 5 0 0 1 4.995 -4.783z" />
+  <path d="M14 14a5 5 0 0 1 5 5v1a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-1a5 5 0 0 1 5 -5h4z" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M22 7.535v9.465a3 3 0 0 1 -2.824 2.995l-.176 .005h-14a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-9.465l9.445 6.297l.116 .066a1 1 0 0 0 .878 0l.116 -.066l9.445 -6.297z" />
+  <path d="M19 4c1.08 0 2.027 .57 2.555 1.427l-9.555 6.37l-9.555 -6.37a2.999 2.999 0 0 1 2.354 -1.42l.201 -.007h14z" /></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M9 20a2 2 0 0 1 -2 2h-4a1 1 0 0 1 0 -2h4v-2.997l-.343 .001a1 1 0 0 1 -.117 -.007l-.105 -.001c-2.94 -.11 -5.317 -2.399 -5.43 -5.263l-.005 -.216c0 -2.747 2.08 -5.01 4.784 -5.417l.114 -.016l.07 -.181c.663 -1.62 2.056 -2.906 3.829 -3.518l.244 -.08c2.194 -.667 4.614 -.224 6.36 1.176c1.385 1.108 2.187 2.686 2.25 4.34l.004 .212l.091 .003c2.3 .107 4.143 1.961 4.25 4.27l.004 .211c0 2.478 -1.997 4.487 -4.465 4.487h-1.535v2.996h4a1 1 0 0 1 0 2h-4a2 2 0 0 1 -2 -2v-2.997h-2v3.997a1 1 0 0 1 -2 0v-3.997h-2z" /></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M6.979 3.074a6 6 0 0 1 4.988 1.425l.037 .033l.034 -.03a6 6 0 0 1 4.733 -1.44l.246 .036a6 6 0 0 1 3.364 10.008l-.18 .185l-.048 .041l-7.45 7.379a1 1 0 0 1 -1.313 .082l-.094 -.082l-7.493 -7.422a6 6 0 0 1 3.176 -10.215z" /></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 1.67c.955 0 1.845 .467 2.39 1.247l.105 .16l8.114 13.548a2.914 2.914 0 0 1 -2.307 4.363l-.195 .008h-16.225a2.914 2.914 0 0 1 -2.582 -4.2l.099 -.185l8.11 -13.538a2.914 2.914 0 0 1 2.491 -1.403zm.01 13.33l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007zm-.01 -7a1 1 0 0 0 -.993 .883l-.007 .117v4l.007 .117a1 1 0 0 0 1.986 0l.007 -.117v-4l-.007 -.117a1 1 0 0 0 -.993 -.883z" /></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><path d="M19.496 13.983l1.966 3.406a1.001 1.001 0 0 1 -.705 1.488l-.113 .011l-.112 -.001l-2.933 -.19l-1.303 2.636a1.001 1.001 0 0 1 -1.608 .26l-.082 -.094l-.072 -.11l-1.968 -3.407a8.994 8.994 0 0 0 6.93 -3.999z" />
+  <path d="M11.43 17.982l-1.966 3.408a1.001 1.001 0 0 1 -1.622 .157l-.076 -.1l-.064 -.114l-1.304 -2.635l-2.931 .19a1.001 1.001 0 0 1 -1.022 -1.29l.04 -.107l.05 -.1l1.968 -3.409a8.994 8.994 0 0 0 6.927 4.001z" />
+  <path d="M12 2l.24 .004a7 7 0 0 1 6.76 6.996l-.003 .193l-.007 .192l-.018 .245l-.026 .242l-.024 .178a6.985 6.985 0 0 1 -.317 1.268l-.116 .308l-.153 .348a7.001 7.001 0 0 1 -12.688 -.028l-.13 -.297l-.052 -.133l-.08 -.217l-.095 -.294a6.96 6.96 0 0 1 -.093 -.344l-.06 -.271l-.049 -.271l-.02 -.139l-.039 -.323l-.024 -.365l-.006 -.292a7 7 0 0 1 6.76 -6.996l.24 -.004z" /></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M15 2a1 1 0 0 1 0 2v4.826l3.932 10.814l.034 .077a1.7 1.7 0 0 1 -.002 1.193l-.07 .162a1.7 1.7 0 0 1 -1.213 .911l-.181 .017h-11l-.181 -.017a1.7 1.7 0 0 1 -1.285 -2.266l.039 -.09l3.927 -10.804v-4.823a1 1 0 1 1 0 -2h6zm-2 2h-2v4h2v-4z" /></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M21.5 5.134a1 1 0 0 1 .493 .748l.007 .118v13a1 1 0 0 1 -1.5 .866a8 8 0 0 0 -7.5 -.266v-15.174a10 10 0 0 1 8.5 .708m-10.5 -.707l.001 15.174a8 8 0 0 0 -7.234 .117l-.327 .18l-.103 .044l-.049 .016l-.11 .026l-.061 .01l-.117 .006h-.042l-.11 -.012l-.077 -.014l-.108 -.032l-.126 -.056l-.095 -.056l-.089 -.067l-.06 -.056l-.073 -.082l-.064 -.089l-.022 -.036l-.032 -.06l-.044 -.103l-.016 -.049l-.026 -.11l-.01 -.061l-.004 -.049l-.002 -13.068a1 1 0 0 1 .5 -.866a10 10 0 0 1 8.5 -.707" /></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M15.22 9.375a1 1 0 0 1 1.393 -.165l.094 .083l4 4a1 1 0 0 1 .284 .576l.009 .131v5a1 1 0 0 1 -.883 .993l-.117 .007h-16.022l-.11 -.009l-.11 -.02l-.107 -.034l-.105 -.046l-.1 -.059l-.094 -.07l-.06 -.055l-.072 -.082l-.064 -.089l-.054 -.096l-.016 -.035l-.04 -.103l-.027 -.106l-.015 -.108l-.004 -.11l.009 -.11l.019 -.105c.01 -.04 .022 -.077 .035 -.112l.046 -.105l.059 -.1l4 -6a1 1 0 0 1 1.165 -.39l.114 .05l3.277 1.638l3.495 -4.369z" />
+  <path d="M15.232 3.36a1 1 0 0 1 1.382 -.15l.093 .083l4 4a1 1 0 0 1 -1.32 1.497l-.094 -.083l-3.226 -3.225l-4.299 5.158a1 1 0 0 1 -1.1 .303l-.115 -.049l-3.254 -1.626l-2.499 3.332a1 1 0 0 1 -1.295 .269l-.105 -.069a1 1 0 0 1 -.269 -1.295l.069 -.105l3 -4a1 1 0 0 1 1.137 -.341l.11 .047l3.291 1.645l4.494 -5.391z" /></symbol>
+</svg>
+
+<script type="application/json" id="notesData">[
+"Apresentar o grupo. O trabalho se chama Spotify Detective: investigamos se os números de áudio que o Spotify calcula para cada faixa bastam para reconhecer o gênero e o sucesso de uma música.",
+"A apresentação tem seis partes: a pergunta e os dados, a preparação, os modelos, os resultados de gênero, os resultados de hit e, por fim, a playlist do grupo e a conclusão.",
+"São três tarefas. Na A, classificar quatro gêneros; Rock e Hard rock entram justamente por serem parecidos. Na B, prever se a música é um hit, ou seja, popularidade 70 ou mais. Na C, bônus, aplicar os dois modelos a uma playlist nossa.",
+"A primeira descoberta: uma linha não é uma música. São 114 mil linhas, mas só 78.916 músicas. A mesma faixa aparece em vários gêneros e em várias edições. O exemplo do Taki Taki: popularidade 76 no single e 2 numa coletânea. Se uma cópia cai no treino e outra no teste, o modelo decora em vez de aprender.",
+"Na exploração, a energia já conta a história: a Clássica se separa sozinha, o Hip-hop se destaca pela fala e pela dança, e o Rock fica no meio, perto do Hard rock. À direita, a popularidade: só 3,78% das músicas passam do corte de 70. As demais figuras estão no notebook.",
+"Por isso a limpeza vem antes da divisão. Criamos uma chave por música com artista e título normalizados, tiramos da tarefa A as 40 músicas que estavam em mais de um dos quatro gêneros e mantivemos uma linha por música, a mais popular. A divisão é estratificada, 80/20, semente 42, e imputação, one-hot e padronização ficam num pipeline ajustado só no treino. A variável nova é dançabilidade vezes energia.",
+"Comparamos três famílias: Regressão Logística, k-NN e Random Forest, contra um baseline que sempre chuta a classe mais comum. Os hiperparâmetros saíram de um grid search com validação cruzada de 5 dobras, só no treino. Na tarefa A usamos F1 macro; na B, precisão média, porque a acurácia engana: chutar 'não hit' sempre já dá 96%.",
+"Na tarefa A, a Random Forest chegou a 0,703 de F1 macro e 73% de acurácia no teste, contra 0,111 do baseline. Os três modelos ficaram próximos: com estes atributos, um modelo mais complexo ganha pouco. A matriz à direita mostra onde estão os erros.",
+"Por gênero, a Clássica tem F1 de 0,92 e o Rock só 0,41. 42 das 105 músicas de Rock viraram Hard rock. E um caso curioso: DragonForce e Dream Theater estão rotulados como Clássica no CSV; o modelo disse Hard rock, e com razão.",
+"Na tarefa B, a Random Forest ordena bem: precisão média quase três vezes a do acaso e ROC-AUC de 0,75. O problema é decidir. Clicar nos dois botões: com limiar 0,5 ela marca quase 4 mil músicas; com o limiar ajustado na validação, 0,60, os alarmes falsos caem pela metade e o F1 do hit sobe. Na Logística, com 0,5, só uma música era marcada como hit.",
+"Os erros têm padrão. Os falsos positivos são reggaeton, latin e EDM: dançantes e energéticos, com cara de hit, e alguns logo abaixo do corte. Os falsos negativos são hits calmos de piano e trilha sonora, como River Flows In You e Cornfield Chase.",
+"A acústica é o atributo mais importante nas duas tarefas. Isso mostra do que o modelo depende, não o que causa sucesso. Mudando o corte de hit, a precisão média cai, mas fica cada vez melhor em relação ao acaso: os grandes sucessos têm um perfil mais marcado.",
+"Agora a nossa playlist. Clicar em algumas: Blinding Lights virou Hard rock; Envolver e Negro Drama viraram Hip-hop; as peças clássicas saem com quase 100% de confiança. No hit, ele erra Bohemian Rhapsody e God's Plan, hits que fogem do perfil de festa. Ressalva: algumas estavam no treino.",
+"Resumindo: funcionou tratar as duplicatas antes de dividir, manter tudo no pipeline e escolher o limiar no treino. Não funcionou tão bem separar Rock de Hard rock nem prever hits só pelo áudio. Próximos passos: separar por artista, usar o gênero na tarefa B e testar gradient boosting.",
+"O veredito do detetive: os números do áudio entregam o estilo de uma música, mas não o sucesso dela.",
+"Obrigado. Ficamos à disposição para perguntas."
+]</script>
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Keyboard, wheel, swipe, hash routing, notes, fullscreen.
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.notes = (() => { try { return JSON.parse(document.getElementById('notesData').textContent); } catch (e) { return []; } })();
+    this.current = 0;
+    this.hooks = {};
+    this.scale();
+    window.addEventListener('resize', () => this.scale());
+    this.bindNav();
+    const start = this.fromHash();
+    this.show(start, true);
+    window.addEventListener('hashchange', () => { const i = this.fromHash(); if (i !== this.current) this.show(i); });
+  }
+  scale() {
+    const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    const x = (window.innerWidth - 1920 * f) / 2, y = (window.innerHeight - 1080 * f) / 2;
+    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+  }
+  fromHash() { const m = /^#slide-(\d+)$/.exec(location.hash); return m ? Math.min(this.slides.length, Math.max(1, +m[1])) - 1 : 0; }
+  on(index, fn) { this.hooks[index] = fn; }
+  show(i, first) {
+    i = Math.max(0, Math.min(i, this.slides.length - 1));
+    this.slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('visible', k === i); });
+    this.current = i;
+    document.getElementById('count').textContent = `${i + 1} / ${this.slides.length}`;
+    document.getElementById('progress').style.width = `${((i + 1) / this.slides.length) * 100}%`;
+    document.getElementById('notesText').textContent = this.notes[i] || '';
+    const h = `#slide-${i + 1}`;
+    if (!first && location.hash !== h) { try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } }
+    if (this.hooks[i]) this.hooks[i]();
+  }
+  next() { this.show(this.current + 1); }
+  prev() { this.show(this.current - 1); }
+  bindNav() {
+    const typing = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    document.addEventListener('keydown', (e) => {
+      if (typing(e.target)) return;
+      if (lbOpen()) { lbKey(e); return; }
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); this.next(); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+      else if (e.key === 'Home') this.show(0);
+      else if (e.key === 'End') this.show(this.slides.length - 1);
+      else if (e.key === 'n' || e.key === 'N') this.toggleNotes();
+      else if (e.key === 'f' || e.key === 'F') this.fullscreen();
+    });
+    let wheelLock = 0;
+    window.addEventListener('wheel', (e) => {
+      if (lbOpen()) return;
+      const now = Date.now(); if (now - wheelLock < 700 || Math.abs(e.deltaY) < 30) return;
+      wheelLock = now; e.deltaY > 0 ? this.next() : this.prev();
+    }, { passive: true });
+    let sx = 0, sy = 0;
+    window.addEventListener('touchstart', (e) => { if (lbOpen()) return; document.body.classList.add('touch'); sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      if (lbOpen() || e.target.closest('.carousel')) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+    }, { passive: true });
+    // Click on empty slide area advances (not on interactive elements)
+    this.stage.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, select, label, .zoomable, .lightbox, .notes, .s, table, .calc, .sim')) return;
+      if (this.current === 0) this.next();
+    });
+    document.getElementById('prevBtn').onclick = () => this.prev();
+    document.getElementById('nextBtn').onclick = () => this.next();
+    document.getElementById('notesBtn').onclick = () => this.toggleNotes();
+    document.getElementById('fsBtn').onclick = () => this.fullscreen();
+  }
+  toggleNotes() {
+    const n = document.getElementById('notes'); n.classList.toggle('open');
+    document.getElementById('notesBtn').classList.toggle('on', n.classList.contains('open'));
+  }
+  fullscreen() {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); } catch (e) {}
+  }
+}
+const deck = new SlidePresentation();
+
+/* === LIGHTBOX: zoom (wheel, +/−, double click, pinch) and pan (drag) === */
+const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbZoom = document.getElementById('lbZoom');
+const view = { s: 1, x: 0, y: 0 };
+const MIN = 1, MAX = 6;
+function lbOpen() { return lb.classList.contains('open'); }
+function apply() {
+  lbImg.style.transform = `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  lbZoom.textContent = Math.round(view.s * 100) + '%';
+}
+function clampPan() {
+  const w = lbImg.offsetWidth * view.s, h = lbImg.offsetHeight * view.s;
+  const mx = Math.max(0, (w - window.innerWidth) / 2 + 80), my = Math.max(0, (h - window.innerHeight) / 2 + 80);
+  view.x = Math.min(mx, Math.max(-mx, view.x)); view.y = Math.min(my, Math.max(-my, view.y));
+}
+function zoomAt(factor, cx = window.innerWidth / 2, cy = window.innerHeight / 2) {
+  const ns = Math.min(MAX, Math.max(MIN, view.s * factor)); const k = ns / view.s;
+  const ox = cx - window.innerWidth / 2, oy = cy - window.innerHeight / 2;
+  view.x = ox - (ox - view.x) * k; view.y = oy - (oy - view.y) * k; view.s = ns;
+  if (view.s === 1) { view.x = 0; view.y = 0; }
+  clampPan(); apply();
+}
+function resetView() { view.s = 1; view.x = 0; view.y = 0; apply(); }
+function openLightbox(img) { lbImg.src = img.src; lbImg.alt = img.alt; resetView(); lb.classList.add('open'); }
+function closeLightbox() { lb.classList.remove('open'); }
+function lbKey(e) {
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === '+' || e.key === '=') zoomAt(1.25);
+  else if (e.key === '-' || e.key === '_') zoomAt(0.8);
+  else if (e.key === '0') resetView();
+  else if (e.key.startsWith('Arrow')) { const d = 60; if (e.key === 'ArrowLeft') view.x += d; if (e.key === 'ArrowRight') view.x -= d; if (e.key === 'ArrowUp') view.y += d; if (e.key === 'ArrowDown') view.y -= d; clampPan(); apply(); }
+  e.preventDefault();
+}
+document.querySelectorAll('.zoomable').forEach((img) => img.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(img); }));
+lb.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+lbImg.addEventListener('dblclick', (e) => { view.s > 1 ? resetView() : zoomAt(2.5, e.clientX, e.clientY); });
+const ptrs = new Map(); let moved = false, pinch0 = 0, startS = 1, last = null, downOnBackdrop = false;
+lb.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.lb-tools')) return;
+  if (ptrs.size === 0) downOnBackdrop = e.target === lb;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lb.setPointerCapture(e.pointerId); moved = false;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); startS = view.s; }
+  last = { x: e.clientX, y: e.clientY }; lb.classList.add('dragging');
+});
+lb.addEventListener('pointermove', (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0) { const target = Math.min(MAX, Math.max(MIN, startS * d / pinch0)); zoomAt(target / view.s, (a.x + b.x) / 2, (a.y + b.y) / 2); moved = true; }
+    return;
+  }
+  const dx = e.clientX - last.x, dy = e.clientY - last.y; last = { x: e.clientX, y: e.clientY };
+  if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+  view.x += dx; view.y += dy; clampPan(); apply();
+});
+const endPtr = (e) => {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
+  if (ptrs.size === 1) last = [...ptrs.values()][0];
+  if (ptrs.size === 0) { lb.classList.remove('dragging'); if (!moved && downOnBackdrop) closeLightbox(); }
+};
+lb.addEventListener('pointerup', endPtr); lb.addEventListener('pointercancel', endPtr);
+document.getElementById('lbIn').onclick = () => zoomAt(1.25);
+document.getElementById('lbOut').onclick = () => zoomAt(0.8);
+document.getElementById('lbReset').onclick = resetView;
+document.getElementById('lbClose').onclick = closeLightbox;
+lb.addEventListener('click', (e) => e.stopPropagation());
+/* === AGENDA: jump to section === */
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => deck.show(+b.dataset.goto - 1)));
+
+/* === GENERIC "pick one" groups === */
+function pickGroup(container, items, cls = 'on', onPick) {
+  items.forEach((el, i) => el.addEventListener('click', () => { items.forEach((x) => x.classList.remove(cls)); el.classList.add(cls); onPick && onPick(i); }));
+}
+function countUp(el, to, ms = 1100) {
+  const t0 = performance.now();
+  const tick = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+/* === CONTADORES (slide 4) === */
+deck.on(3, () => document.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count)));
+
+/* === PREPARACAO: passos clicáveis === */
+const chevs = [...document.querySelectorAll('#chevs .chev')], chevD = [...document.querySelectorAll('#chevDesc div')];
+pickGroup(null, chevs, 'on', (i) => { chevD.forEach((d, k) => d.classList.toggle('on', k === i)); });
+
+/* === TAREFA B: alternar o limiar === */
+const THR = [
+  { prev: '3.986', tp: '345', fp: '3.641', p: '0,087', r: '0,578', f: '0,151', note: 'Com 0,5, a Random Forest (com pesos balanceados) marca hits demais. Na Logística e no k-NN, o contrário: quase <b>nenhum</b> hit passa de 0,5.' },
+  { prev: '1.804', tp: '203', fp: '1.601', p: '0,113', r: '0,340', f: '0,169', note: 'Limiar escolhido na validação cruzada: <b>metade dos alarmes falsos</b>, F1 do hit maior, ao custo de encontrar menos hits.' },
+];
+const tBtns = [...document.querySelectorAll('#thrToggle button')];
+function setThr(k) {
+  const d = THR[k];
+  tBtns.forEach((b, i) => b.classList.toggle('on', i === k));
+  [['tPrev', 'prev'], ['tTp', 'tp'], ['tFp', 'fp'], ['tP', 'p'], ['tR', 'r'], ['tF', 'f']].forEach(([id, key]) => { document.getElementById(id).textContent = d[key]; });
+  document.getElementById('tNote').innerHTML = d.note;
+}
+tBtns.forEach((b, i) => b.addEventListener('click', () => setThr(i)));
+setThr(1);
+
+/* === PLAYLIST: dados do notebook (track, artista, gêneros no CSV, previsto, confiança, popularidade, prob. hit, treino A, treino B) === */
+const PL = [
+  ['Bohemian Rhapsody', 'Queen', 'rock', 'Rock', .415, 82, .358, 'sim', 'não'],
+  ['Back In Black', 'AC/DC', 'hard-rock, rock', 'Hard rock', .679, 85, .586, 'não', 'sim'],
+  ['Smells Like Teen Spirit', 'Nirvana', 'alt-rock, grunge, rock…', 'Hard rock', .617, 83, .564, 'sim', 'sim'],
+  ["Sweet Child O' Mine", "Guns N' Roses", 'hard-rock, metal, rock', 'Hard rock', .689, 84, .573, 'não', 'sim'],
+  ['Enter Sandman', 'Metallica', 'hard-rock, metal, rock', 'Hard rock', .729, 81, .578, 'não', 'sim'],
+  ['Californication', 'Red Hot Chili Peppers', 'alt-rock, funk, rock…', 'Rock', .483, 82, .615, 'sim', 'sim'],
+  ['Do I Wanna Know?', 'Arctic Monkeys', 'garage, indie, rock', 'Rock', .658, 88, .621, 'sim', 'sim'],
+  ['In the End', 'Linkin Park', 'alternative, grunge, metal', 'Rock', .557, 85, .699, 'não', 'sim'],
+  ['Lose Yourself', 'Eminem', 'hip-hop', 'Hip-hop', .703, 79, .656, 'não', 'sim'],
+  ['HUMBLE.', 'Kendrick Lamar', 'hip-hop', 'Hip-hop', .898, 84, .538, 'sim', 'não'],
+  ["God's Plan", 'Drake', 'hip-hop', 'Hip-hop', .863, 84, .472, 'sim', 'não'],
+  ['SICKO MODE', 'Travis Scott', 'hip-hop, house', 'Hip-hop', .905, 83, .770, 'sim', 'sim'],
+  ['Negro Drama (Ao Vivo)', "Racionais MC's", 'brazil', 'Hip-hop', .676, 47, .171, 'não', 'sim'],
+  ['Clair de Lune', 'Claude Debussy', 'classical', 'Clássica', .995, 68, .026, 'sim', 'sim'],
+  ['Experience', 'Ludovico Einaudi', 'ambient, classical', 'Clássica', .810, 79, .437, 'sim', 'sim'],
+  ['Cello Suite No. 1: Prélude', 'J. S. Bach · Yo-Yo Ma', 'classical, german', 'Clássica', .998, 69, .024, 'sim', 'sim'],
+  ['Blinding Lights', 'The Weeknd', 'pop', 'Hard rock', .483, 91, .656, 'não', 'sim'],
+  ['bad guy', 'Billie Eilish', 'electro, pop', 'Hip-hop', .614, 84, .551, 'não', 'sim'],
+  ['Levitating', 'Dua Lipa', 'dance, pop', 'Hip-hop', .536, 85, .742, 'não', 'sim'],
+  ['As It Was', 'Harry Styles', 'pop', 'Rock', .356, 95, .649, 'não', 'sim'],
+  ['Envolver', 'Anitta', 'funk, pagode', 'Hip-hop', .928, 84, .731, 'não', 'sim'],
+  ['Gostava Tanto de Você', 'Tim Maia', 'samba', 'Hip-hop', .562, 37, .132, 'não', 'sim'],
+  ['Mas Que Nada', 'Sérgio Mendes', 'samba', 'Hip-hop', .758, 64, .487, 'não', 'sim'],
+  ['Chão de Giz', 'Zé Ramalho', 'brazil, mpb', 'Rock', .495, 53, .403, 'não', 'não'],
+  ['Get Lucky', 'Daft Punk', 'electro, house', 'Hip-hop', .481, 82, .610, 'não', 'sim'],
+];
+const COD = { 'Clássica': 'classical', 'Hip-hop': 'hip-hop', 'Rock': 'rock', 'Hard rock': 'hard-rock' };
+const QUATRO = ['classical', 'hip-hop', 'rock', 'hard-rock'];
+const pct = (v) => `${Math.round(v * 100)}%`;
+const grid = document.getElementById('plGrid');
+PL.forEach((s, i) => {
+  const b = document.createElement('button'); b.className = 'song';
+  b.innerHTML = `<b></b><small></small>`; b.querySelector('b').textContent = s[0]; b.querySelector('small').textContent = s[1];
+  b.addEventListener('click', (e) => { e.stopPropagation(); plShow(i); });
+  grid.appendChild(b);
+});
+function plShow(i) {
+  const [t, a, g, p, conf, pop, ph, trA, trB] = PL[i];
+  [...grid.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  const gs = g.replace('…', '').split(', ');
+  const nos4 = gs.some((x) => QUATRO.includes(x));
+  const okG = gs.includes(COD[p]);
+  const hit = pop >= 70, prevHit = ph >= 0.6;
+  document.getElementById('plT').textContent = t; document.getElementById('plA').textContent = a;
+  document.getElementById('plG').textContent = g;
+  document.getElementById('plP').innerHTML = `${p} ` + (nos4 ? (okG ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '<span style="color:var(--on-dark);font-size:22px">fora dos 4 gêneros</span>');
+  document.getElementById('plPv').textContent = `confiança ${pct(conf)}`;
+  document.getElementById('plPc').style.width = pct(conf);
+  document.getElementById('plH').innerHTML = `${prevHit ? 'Hit' : 'Não hit'} ` + (prevHit === hit ? '<span class="ok">✓</span>' : '<span class="no">✗</span>');
+  document.getElementById('plHv').textContent = `${pct(ph)} · popularidade real ${pop}`;
+  document.getElementById('plHc').style.width = pct(ph);
+  const tr = [nos4 && trA === 'sim' ? 'tarefa A' : '', trB === 'sim' ? 'tarefa B' : ''].filter(Boolean);
+  document.getElementById('plTr').textContent = tr.length ? `Esta música estava no treino da ${tr.join(' e da ')}.` : 'Esta música não estava no treino.';
+}
+plShow(16);
+</script>
+</body>
+</html>
