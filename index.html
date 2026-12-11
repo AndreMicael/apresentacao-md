@@ -340,14 +340,14 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 .cut td.x { font: 800 30px var(--font-display); color: var(--green-dk); }
 
 /* === 13 PLAYLIST === */
-.pl { display: grid; grid-template-columns: 1060px 1fr; gap: 48px; height: 100%; }
-.pl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
-.song { border: 0; text-align: left; background: var(--tint); border-radius: 12px; padding: 0 18px; height: 66px; display: grid; align-content: center; transition: background .25s, transform .25s var(--ease); min-width: 0; }
+.pl { display: grid; grid-template-columns: 1120px 1fr; gap: 48px; height: 100%; }
+.pl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-content: start; }
+.song { border: 0; text-align: left; background: var(--tint); border-radius: 12px; padding: 0 16px; height: 74px; display: grid; align-content: center; transition: background .25s, transform .25s var(--ease); min-width: 0; }
 .song:hover { transform: translateY(-2px); }
 .song b { font: 700 20px var(--font-display); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song small { font-size: 17px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song.on { background: var(--ink); } .song.on b { color: #fff; } .song.on small { color: var(--on-dark); }
-.pl-card { display: grid; align-content: start; gap: 22px; }
+.pl-card { display: grid; align-content: start; gap: 34px; }
 .pl-card .who b { display: block; font: 700 38px/1.15 var(--font-display); }
 .pl-card .who span { font-size: 24px; color: var(--on-dark); }
 .pl-card .lbl { font: 700 18px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--blue-lt); }
@@ -357,10 +357,28 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 .meter { height: 20px; background: #ffffff1f; border-radius: 10px; position: relative; margin-top: 10px; }
 .meter i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: var(--blue-lt); transition: width .6s var(--ease); }
 .meter .mark { position: absolute; top: -8px; bottom: -8px; width: 4px; background: #fff; left: 60%; border-radius: 2px; }
-.meter .mark::after { content: "limiar 0,60"; position: absolute; top: -28px; left: -46px; font: 700 16px var(--font-body); color: var(--on-dark); white-space: nowrap; }
+.meter .mark::after { content: "limiar 0,60"; position: absolute; top: 34px; left: -46px; font: 700 16px var(--font-body); color: var(--on-dark); white-space: nowrap; }
 .pl-sum { font-size: 23px; color: var(--on-dark); border-top: 1px solid #ffffff26; padding-top: 18px; }
 .pl-sum b { color: #fff; }
 
+/* === APRESENTADOR NO RODAPÉ === */
+.foot .pg { margin-left: auto; }
+.dark-lead { position: absolute; left: 96px; right: 240px; top: 300px; font-size: 34px !important; }
+.thr2 .thr-note { margin-top: 18px; min-height: 0; }
+.thr2 .rank .stat .l { font-size: 25px; line-height: 1.4; }
+.fam .layer p { font-size: 26px; }
+.who-tag { font: 700 20px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); display: inline-flex; gap: 10px; align-items: center; }
+.who-tag::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+.dark .who-tag { color: var(--blue-lt); }
+.thr2 { display: grid; grid-template-columns: 560px 1fr; gap: 56px; align-items: start; }
+.thr2 .rank .stat { padding: 40px 44px; } .thr2 .rank .stat .v { font-size: 140px; }
+.thr2 .rank .stat .l { font-size: 28px; }
+.thr2 .thr-stats .stat .v { font-size: 84px; }
+.thr2 .thr-stats .stat .l { font-size: 26px; }
+.fam .layer { min-height: 210px; }
+.fam .layer h3 { font-size: 44px; }
+.comp li { font-size: 36px; }
+.comp h3 { font-size: 36px; }
 /* === 14 CONCLUSAO / 15 VEREDITO === */
 .next { margin-top: 36px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 26px; color: var(--muted); }
 .verdict { position: absolute; left: 140px; right: 200px; top: 300px; border-left: 9px solid var(--green); padding-left: 56px; }
@@ -391,271 +409,191 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
     <div class="event reveal d3">Projeto final de Mineração de Dados</div>
   </div>
   <div class="people reveal d4">
-    <div><b>Discentes:</b> Aluno(a) 1 · Aluno(a) 2 · Aluno(a) 3</div>
-    <div><b>Docente:</b> Professor(a)</div>
+    <div><b>Discentes:</b> André Micael · André Micheias · Pedro Martins</div>
+    <div><b>Docente:</b> Profª. Drª. Claudia Aparecida Martins</div>
   </div>
   <div class="cover-date reveal d5">Dezembro de 2026</div>
 </section>
 
-<!-- ============ 02 · AGENDA ============ -->
-<section class="slide" data-title="Agenda">
-  <div class="agenda-side"><h2>Agenda</h2><div class="rule"></div></div>
-  <nav class="agenda" aria-label="Agenda">
-    <button class="reveal d1" data-goto="3"><span class="n">1</span><span><span class="t">A pergunta e os dados</span><br><span class="s">Três tarefas e uma base cheia de repetições</span></span><span class="go">Ir →</span></button>
-    <button class="reveal d2" data-goto="6"><span class="n">2</span><span><span class="t">Preparação</span><br><span class="s">Duplicatas, conflitos e a variável nova</span></span><span class="go">Ir →</span></button>
-    <button class="reveal d3" data-goto="7"><span class="n">3</span><span><span class="t">Modelos e validação</span><br><span class="s">Três famílias, grid search e métricas</span></span><span class="go">Ir →</span></button>
-    <button class="reveal d4" data-goto="8"><span class="n">4</span><span><span class="t">Tarefa A: gênero</span><br><span class="s">Resultados e onde o modelo erra</span></span><span class="go">Ir →</span></button>
-    <button class="reveal d5" data-goto="10"><span class="n">5</span><span><span class="t">Tarefa B: hit</span><br><span class="s">Classe rara, limiar e importância</span></span><span class="go">Ir →</span></button>
-    <button class="reveal d6" data-goto="13"><span class="n">6</span><span><span class="t">Playlist e conclusão</span><br><span class="s">Tarefa C e o veredito do detetive</span></span><span class="go">Ir →</span></button>
-  </nav>
-  <div class="foot"><span></span><span class="pg">2</span></div>
-</section>
-
-<!-- ============ 03 · A PERGUNTA ============ -->
+<!-- ============ 02 · A PERGUNTA (pessoa 1) ============ -->
 <section class="slide dark" data-title="A pergunta">
-  <header class="head"><div class="kicker">1 · A pergunta</div><h2 class="title">Dá para reconhecer uma música só pelos números do áudio?</h2><div class="rule"></div></header>
-  <div class="pillars">
-    <div class="pillar reveal d1"><div class="orb"><svg class="ico"><use href="#i-layout"/></svg></div><h3>A · Gênero</h3><p>Clássica, Hip-hop, Rock e Hard rock, com dois gêneros vizinhos de propósito</p></div>
-    <div class="pillar reveal d2"><div class="orb"><svg class="ico"><use href="#i-award"/></svg></div><h3>B · Hit</h3><p>Popularidade igual ou maior que 70, uma classe rara</p></div>
-    <div class="pillar reveal d3"><div class="orb"><svg class="ico"><use href="#i-play"/></svg></div><h3>C · Playlist</h3><p>Os dois modelos aplicados a 25 músicas escolhidas pelo grupo</p></div>
+  <header class="head"><div class="kicker">A pergunta</div><h2 class="title">Só pelo som, dá para saber o gênero de uma música e se ela vai fazer sucesso?</h2><div class="rule"></div></header>
+  <p class="lead dark-lead reveal d1">O Spotify descreve cada faixa com notas de 0 a 1, como energia, dançabilidade e presença de fala. Sem saber o nome, o artista ou a letra, usamos só essas notas para responder três perguntas:</p>
+  <div class="pillars" style="top:500px">
+    <div class="pillar reveal d2"><div class="orb"><svg class="ico"><use href="#i-layout"/></svg></div><h3>A · Gênero</h3><p>Separar Clássica, Hip-hop, Rock e Hard rock. Os dois últimos são parecidos de propósito.</p></div>
+    <div class="pillar reveal d3"><div class="orb"><svg class="ico"><use href="#i-award"/></svg></div><h3>B · Hit</h3><p>Prever se a música tem popularidade 70 ou mais, de uma escala de 0 a 100</p></div>
+    <div class="pillar reveal d4"><div class="orb"><svg class="ico"><use href="#i-play"/></svg></div><h3>C · Playlist</h3><p>Testar os dois modelos em 25 músicas escolhidas pelo grupo</p></div>
   </div>
-  <div class="foot"><span></span><span class="pg">3</span></div>
+  <div class="foot"><span class="pg">2</span></div>
 </section>
 
-<!-- ============ 04 · DADOS ============ -->
+<!-- ============ 03 · DADOS ============ -->
 <section class="slide" data-title="Dados">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">1 · Os dados</div><h2 class="title">Primeira pista: uma linha não é uma música</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Os dados</div><h2 class="title">Primeira pista: uma linha não é uma música</h2><div class="rule"></div></header>
   <div class="body">
-    <div class="metrics">
-      <div class="metric reveal d1"><div class="v"><span data-count="114000">0</span></div><div class="l">linhas no Spotify Tracks Dataset, em 114 gêneros</div></div>
-      <div class="metric reveal d2"><div class="v"><span data-count="89741">0</span></div><div class="l">identificadores de faixa (track_id) distintos</div></div>
+    <div class="metrics" style="margin-top:0">
+      <div class="metric reveal d1"><div class="v"><span data-count="114000">0</span></div><div class="l">linhas no Spotify Tracks Dataset</div></div>
+      <div class="metric reveal d2"><div class="v"><span data-count="89741">0</span></div><div class="l">faixas diferentes (track_id)</div></div>
       <div class="metric reveal d3"><div class="v"><span data-count="78916">0</span></div><div class="l">músicas de verdade (artista + título)</div></div>
     </div>
-    <div class="twin">
-      <div class="card reveal d4"><h3><svg class="ico"><use href="#i-files"/></svg>A mesma faixa em vários gêneros</h3><p>16.299 track_ids aparecem em mais de um gênero, e 6.250 músicas têm mais de um track_id (álbum, coletânea, single).</p></div>
-      <div class="card reveal d5"><h3><svg class="ico"><use href="#i-alert"/></svg>Por que isso importa</h3>
-        <div class="taki"><span>“Taki Taki (with Selena Gomez…)”</span><b>76</b><span>“Taki Taki” numa coletânea</span><b class="lo">2</b></div>
-        <p class="small muted" style="margin-top:10px">Mesma música, duas popularidades. Uma no treino e outra no teste vira cola.</p></div>
+    <div class="twin" style="margin-top:48px">
+      <div class="card reveal d4"><h3><svg class="ico"><use href="#i-files"/></svg>Por que os números caem</h3><p>A mesma faixa aparece em vários gêneros, e a mesma música sai no álbum, em coletâneas e em singles. Exemplo: “Taki Taki” tem popularidade <b>76</b> no single e <b>2</b> numa coletânea.</p></div>
+      <div class="card reveal d5"><h3><svg class="ico"><use href="#i-alert"/></svg>Por que isso importa</h3><p>Se uma cópia vai para o treino e outra para o teste, o modelo “cola” a resposta que já viu. O resultado parece ótimo, mas é falso.</p></div>
     </div>
   </div>
-  <div class="foot"><span></span><span class="pg">4</span></div>
+  <div class="foot"><span class="pg">3</span></div>
 </section>
 
-<!-- ============ 05 · EXPLORACAO ============ -->
+<!-- ============ 04 · EXPLORACAO ============ -->
 <section class="slide" data-title="Exploração">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">1 · Análise exploratória</div><h2 class="title">Clássica se entrega; Rock fica no meio do caminho</h2><div class="rule"></div></header>
-  <div class="body split">
-    <figure class="fig reveal d1"><img class="zoomable" src="assets/fig1.png" alt="Energia por gênero e distribuição da popularidade"><figcaption>Dados de treino. Clique para ampliar.</figcaption></figure>
+  <header class="head"><div class="kicker">Análise exploratória</div><h2 class="title">Clássica se entrega; hit é raro</h2><div class="rule"></div></header>
+  <div class="body split" style="grid-template-columns: 1080px 1fr;">
+    <figure class="fig reveal d1"><img class="zoomable" src="assets/fig1.png" alt="Energia por gênero e distribuição da popularidade"><figcaption>A: energia por gênero (cada caixa mostra a metade central das músicas). B: quantas músicas há em cada faixa de popularidade; a linha tracejada é o corte de 70.</figcaption></figure>
     <ul class="alist">
-      <li class="reveal d2"><svg class="ico"><use href="#i-chart"/></svg><span><b>Energia mediana:</b> 0,14 na Clássica contra 0,84 no Hard rock</span></li>
-      <li class="reveal d3"><svg class="ico"><use href="#i-msg"/></svg><span><b>Hip-hop</b> se destaca pela fala e pela dançabilidade</span></li>
-      <li class="reveal d4"><svg class="ico"><use href="#i-filter"/></svg><span><b>Rock</b> divide energia com o Hip-hop e perfil com o Hard rock</span></li>
-      <li class="reveal d5"><svg class="ico"><use href="#i-award"/></svg><span>Só <b>3,78%</b> das músicas passam do corte de 70</span></li>
+      <li class="reveal d2"><svg class="ico"><use href="#i-chart"/></svg><span><b>Clássica</b> tem energia 0,14; o Hard rock, 0,84. Separar os dois é fácil.</span></li>
+      <li class="reveal d3"><svg class="ico"><use href="#i-filter"/></svg><span>O <b>Rock</b> fica no meio: energia parecida com a do Hip-hop e caixa sobreposta à do Hard rock. Ali devem estar os erros.</span></li>
+      <li class="reveal d4"><svg class="ico"><use href="#i-award"/></svg><span>Só <b>3,8%</b> passam de 70. Um modelo que sempre diz “não é hit” acerta 96%.</span></li>
     </ul>
   </div>
-  <div class="foot"><span></span><span class="pg">5</span></div>
+  <div class="foot"><span class="pg">4</span></div>
 </section>
 
-<!-- ============ 06 · PREPARACAO ============ -->
+<!-- ============ 05 · PREPARACAO (pessoa 2) ============ -->
 <section class="slide" data-title="Preparação">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">2 · Preparação</div><h2 class="title">Limpar antes de dividir, para o teste não vazar</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Preparação</div><h2 class="title">Limpar antes de dividir, para o teste não vazar</h2><div class="rule"></div></header>
   <div class="body">
-    <div class="chevrons five" id="chevs">
-      <button class="chev reveal d1">Chave única</button><button class="chev reveal d2">Conflitos</button><button class="chev reveal d3">Uma versão</button><button class="chev reveal d4">Divisão</button><button class="chev reveal d5">Pipeline</button>
+    <p class="lead reveal d1" style="margin-bottom:30px">O teste simula músicas que o modelo nunca viu. Por isso, nada do teste pode influenciar o treino.</p>
+    <div class="chevrons four" id="chevs">
+      <button class="chev reveal d2">1 · Uma por música</button><button class="chev reveal d3">2 · Sem conflitos</button><button class="chev reveal d4">3 · Dividir 80/20</button><button class="chev reveal d5">4 · Pipeline</button>
     </div>
-    <div class="chev-desc five" id="chevDesc">
-      <div>Artista + título, sem “(feat.)” nem “Remastered”</div>
-      <div>40 músicas em mais de um dos 4 gêneros saem da tarefa A</div>
-      <div>Uma linha por música: a versão mais popular</div>
-      <div>80% treino e 20% teste, estratificado, semente 42</div>
-      <div>Imputação, one-hot e padronização ajustados só no treino</div>
+    <div class="chev-desc" id="chevDesc">
+      <div>Juntamos as cópias pela chave artista + título e ficamos com a versão mais popular</div>
+      <div>40 músicas rotuladas com mais de um dos 4 gêneros saem da tarefa A</div>
+      <div>80% para treinar e 20% para testar, mantendo a proporção de cada classe</div>
+      <div>Preencher vazios e ajustar escalas usando só os dados de treino</div>
     </div>
-    <div class="prep-row">
-      <div class="card reveal d6"><h3>Variável nova</h3><div class="formula">dança × energia</div><p>Música de festa é as duas coisas ao mesmo tempo. O produto só fica alto quando ambas são altas.</p></div>
-      <div class="panel-dark dark-card reveal d7">
-        <table class="base-tab"><thead><tr><th>Tarefa</th><th>Músicas</th><th>Treino</th><th>Teste</th><th>Minoritária</th></tr></thead>
-          <tbody><tr><td>A · Gênero</td><td>2.815</td><td>2.252</td><td>563</td><td>Rock: 526</td></tr><tr><td>B · Hit</td><td>78.915</td><td>63.132</td><td>15.783</td><td>Hit: 3,78%</td></tr></tbody></table>
-      </div>
+    <div class="card reveal d6" style="margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:12px 40px;align-items:center;max-width:1500px">
+      <span class="kicker" style="white-space:nowrap">Variável nova</span><span class="formula" style="margin:0">dançabilidade × energia</span>
+      <span></span><span style="font-size:26px">Só fica alta quando a música é dançante <b>e</b> energética ao mesmo tempo, a “música de festa”.</span>
     </div>
   </div>
-  <div class="foot"><span></span><span class="pg">6</span></div>
+  <div class="foot"><span class="pg">5</span></div>
 </section>
 
-<!-- ============ 07 · MODELOS ============ -->
+<!-- ============ 06 · MODELOS ============ -->
 <section class="slide" data-title="Modelos">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">3 · Modelos e validação</div><h2 class="title">Três famílias, escolhidas só com os dados de treino</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Modelos e validação</div><h2 class="title">Três famílias, escolhidas só no treino</h2><div class="rule"></div></header>
   <div class="body">
     <div class="fam">
-      <div class="layer fe reveal d1"><small>Linear</small><h3><svg class="ico"><use href="#i-chart"/></svg>Regressão Logística</h3><p>Pesos por atributo, fácil de interpretar</p></div>
-      <div class="layer api reveal d2"><small>Vizinhança</small><h3><svg class="ico"><use href="#i-sitemap"/></svg>k-NN</h3><p>Uma música se parece com as vizinhas</p></div>
-      <div class="layer rf reveal d3"><small>Conjunto de árvores</small><h3><svg class="ico"><use href="#i-stack"/></svg>Random Forest</h3><p>Muitas árvores votando<br><span class="win">venceu nas duas tarefas</span></p></div>
+      <div class="layer fe reveal d1"><small>Linear</small><h3><svg class="ico"><use href="#i-chart"/></svg>Regressão Logística</h3><p>Dá um peso a cada atributo e soma tudo</p></div>
+      <div class="layer api reveal d2"><small>Vizinhança</small><h3><svg class="ico"><use href="#i-sitemap"/></svg>k-NN</h3><p>Olha as 31 músicas mais parecidas e vota</p></div>
+      <div class="layer rf reveal d3"><small>Árvores</small><h3><svg class="ico"><use href="#i-stack"/></svg>Random Forest</h3><p>Muitas árvores de decisão votando</p><span class="win">venceu nas duas tarefas</span></div>
     </div>
-    <div class="infra reveal d4">
-      <div><svg class="ico"><use href="#i-filter"/></svg><b>GridSearchCV</b><span>5 dobras estratificadas, só no treino</span></div>
-      <div><svg class="ico"><use href="#i-stack"/></svg><b>29 configurações</b><span>145 ajustes no total</span></div>
-      <div><svg class="ico"><use href="#i-layout"/></svg><b>A: F1 macro</b><span>mesmo peso para cada gênero</span></div>
-      <div><svg class="ico"><use href="#i-award"/></svg><b>B: precisão média</b><span>acurácia engana: 96% chutando “não”</span></div>
+    <div class="infra reveal d4" style="grid-template-columns:repeat(3,1fr)">
+      <div><svg class="ico"><use href="#i-filter"/></svg><b>Grid search</b><span>testa combinações de ajustes em 5 rodadas dentro do treino</span></div>
+      <div><svg class="ico"><use href="#i-layout"/></svg><b>A: F1 macro</b><span>nota de 0 a 1, com o mesmo peso para cada gênero</span></div>
+      <div><svg class="ico"><use href="#i-award"/></svg><b>B: precisão média</b><span>mede se os hits ficam no topo da lista do modelo</span></div>
     </div>
   </div>
-  <div class="foot"><span></span><span class="pg">7</span></div>
+  <div class="foot"><span class="pg">6</span></div>
 </section>
 
-<!-- ============ 08 · TAREFA A ============ -->
+<!-- ============ 07 · TAREFA A ============ -->
 <section class="slide" data-title="Tarefa A">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">4 · Tarefa A: gênero</div><h2 class="title">Random Forest acerta 73% das músicas do teste</h2><div class="rule"></div></header>
-  <div class="body res">
-    <div class="reveal d1">
-      <table class="cmp res-tab">
-        <thead><tr><th>Modelo</th><th>Acurácia</th><th>F1 macro</th></tr></thead>
-        <tbody>
-          <tr class="best"><td>Random Forest</td><td>0,732</td><td>0,703</td></tr>
-          <tr><td>Regressão Logística</td><td>0,735</td><td>0,695</td></tr>
-          <tr><td>k-NN</td><td>0,709</td><td>0,684</td></tr>
-          <tr class="base"><td>Baseline</td><td>0,284</td><td>0,111</td></tr>
-        </tbody>
-      </table>
-      <div class="big-line reveal d3"><span class="v">6×</span><span class="l">o F1 do baseline, com os três modelos próximos entre si</span></div>
-    </div>
-    <figure class="fig reveal d2"><img class="zoomable" src="assets/fig2.png" alt="F1 macro por modelo e matriz de confusão da Random Forest"><figcaption>563 músicas de teste. Na matriz, cada linha soma 100%.</figcaption></figure>
-  </div>
-  <div class="foot"><span></span><span class="pg">8</span></div>
-</section>
-
-<!-- ============ 09 · ERROS A ============ -->
-<section class="slide" data-title="Onde erra">
-  <div class="rail"></div>
-  <header class="head"><div class="kicker">4 · Tarefa A: onde o modelo erra</div><h2 class="title">Gêneros distantes são fáceis; vizinhos se confundem</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Tarefa A: gênero</div><h2 class="title">Gêneros distantes são fáceis; vizinhos se confundem</h2><div class="rule"></div></header>
   <div class="body split" style="grid-template-columns: 1000px 1fr;">
     <div>
-      <div class="kicker" style="color:var(--muted)">F1 por gênero no teste</div>
+      <div class="kicker" style="color:var(--muted)">F1 por gênero no teste (1 = perfeito)</div>
       <div class="bars">
         <div class="bar-row top"><span>Clássica</span><div class="track"><div class="fill" style="--w:92%"></div></div><b>0,92</b></div>
         <div class="bar-row"><span>Hip-hop</span><div class="track"><div class="fill" style="--w:78%"></div></div><b>0,78</b></div>
         <div class="bar-row"><span>Hard rock</span><div class="track"><div class="fill" style="--w:70%"></div></div><b>0,70</b></div>
         <div class="bar-row low"><span>Rock</span><div class="track"><div class="fill" style="--w:41%"></div></div><b>0,41</b></div>
       </div>
-      <div class="quote reveal d3" style="margin-top:44px;font-size:32px">42 das 105 músicas de Rock viraram Hard rock: cerca de 40%.</div>
+      <p class="small muted reveal d4" style="margin-top:30px">O Rock divide a energia com o Hip-hop e o resto do perfil com o Hard rock.</p>
     </div>
     <div>
-      <div class="case reveal d2"><h3><svg class="ico"><use href="#i-eye"/></svg>Caso para o detetive</h3><p>“Fury Of The Storm” (DragonForce) e “Pull Me Under” (Dream Theater) estão como <b>Clássica</b> no CSV.</p><p>O modelo viu energia acima de 0,9 e disse <b>Hard rock</b>. Com razão.</p></div>
-      <div class="gap reveal d4" style="margin-top:34px">Às vezes o erro está no <b>rótulo</b>, não no modelo.</div>
+      <div class="big-line reveal d2" style="margin-top:0;flex-direction:column;gap:8px"><span class="v">0,70</span><span class="l">F1 macro da Random Forest. Um modelo que chuta sempre o gênero mais comum fica em 0,11.</span></div>
+      <div class="gap reveal d3" style="margin-top:30px">40% do Rock foi classificado como <b>Hard rock</b></div>
+      <p class="small reveal d5" style="margin-top:24px">Curiosidade: DragonForce e Dream Theater estão como Clássica no CSV. O modelo disse Hard rock, e com razão: às vezes o erro está no rótulo.</p>
     </div>
   </div>
-  <div class="foot"><span></span><span class="pg">9</span></div>
+  <div class="foot"><span class="pg">7</span></div>
 </section>
 
-<!-- ============ 10 · TAREFA B ============ -->
+<!-- ============ 08 · TAREFA B (pessoa 3) ============ -->
 <section class="slide" data-title="Tarefa B">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">5 · Tarefa B: hit</div><h2 class="title">Ordena bem, decide mal: o limiar faz diferença</h2><div class="rule"></div></header>
-  <div class="body thr">
-    <div>
-      <div class="rank reveal d1">
-        <div class="stat"><div class="v">0,112</div><div class="l">precisão média, quase 3× o acaso (0,038)</div></div>
-        <div class="stat"><div class="v">0,750</div><div class="l">ROC-AUC da Random Forest no teste</div></div>
+  <header class="head"><div class="kicker">Tarefa B: hit</div><h2 class="title">Ordena bem, decide mal: o limiar faz diferença</h2><div class="rule"></div></header>
+  <div class="body">
+    <div class="thr2">
+      <div class="rank reveal d1" style="grid-template-columns:1fr;margin:0">
+        <div class="stat"><div class="v">3×</div><div class="l">Se ordenarmos as músicas pela chance de hit, os hits aparecem no topo 3 vezes mais que por acaso (AP 0,112 contra 0,038)</div></div>
       </div>
-      <div class="cmp-toggle reveal d2" id="thrToggle"><button data-k="0">Limiar padrão 0,5</button><button data-k="1">Limiar ajustado 0,60</button></div>
-      <div class="thr-stats reveal d3">
-        <div class="stat"><div class="v" id="tPrev">1.804</div><div class="l">músicas marcadas como hit</div></div>
-        <div class="stat good"><div class="v" id="tTp">203</div><div class="l">hits encontrados, de 597</div></div>
-        <div class="stat bad"><div class="v" id="tFp">1.601</div><div class="l">alarmes falsos</div></div>
-        <div class="stat"><div class="v" id="tP">0,113</div><div class="l">precisão do hit</div></div>
-        <div class="stat"><div class="v" id="tR">0,340</div><div class="l">revocação do hit</div></div>
-        <div class="stat"><div class="v" id="tF">0,169</div><div class="l">F1 do hit</div></div>
+      <div>
+        <p class="small reveal d2" style="margin-bottom:18px">O modelo dá uma <b>probabilidade</b> para cada música. O <b>limiar</b> é o ponto a partir do qual chamamos de hit. Compare os dois:</p>
+        <div class="cmp-toggle reveal d2" id="thrToggle"><button data-k="0">Limiar 0,5</button><button data-k="1">Limiar ajustado 0,60</button></div>
+        <div class="thr-stats reveal d3">
+          <div class="stat"><div class="v" id="tPrev">1.804</div><div class="l">músicas marcadas como hit</div></div>
+          <div class="stat good"><div class="v" id="tTp">203</div><div class="l">hits encontrados (de 597)</div></div>
+          <div class="stat bad"><div class="v" id="tFp">1.601</div><div class="l">alarmes falsos</div></div>
+        </div>
+        <p class="thr-note reveal d4" id="tNote"></p>
       </div>
-      <p class="thr-note" id="tNote"></p>
     </div>
-    <figure class="fig reveal d4"><img class="zoomable" src="assets/fig3.png" alt="Matriz de confusão de hit e curvas precisão-revocação"><figcaption>Limiar escolhido na validação cruzada, sem olhar o teste.</figcaption></figure>
   </div>
-  <div class="foot"><span></span><span class="pg">10</span></div>
+  <div class="foot"><span class="pg">8</span></div>
 </section>
 
-<!-- ============ 11 · ERROS B ============ -->
+<!-- ============ 09 · ERROS B ============ -->
 <section class="slide" data-title="Erros de hit">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">5 · Tarefa B: os erros</div><h2 class="title">O modelo aprendeu que “hit é música de festa”</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Tarefa B: os erros</div><h2 class="title">O modelo aprendeu que “hit é música de festa”</h2><div class="rule"></div></header>
   <div class="body">
     <div class="comp" style="margin-top:0">
-      <div class="fp reveal d1"><h3><svg class="ico"><use href="#i-alert"/></svg>Falsos positivos: cara de hit</h3>
-        <ul><li><span>Reggaeton, latin e EDM<small>dançantes, altos e energéticos</small></span></li><li><span>“SÚBELE EL VOLUMEN” (Daddy Yankee)<small>popularidade 65, logo abaixo do corte</small></span></li><li><span>“My Way” (Fetty Wap)<small>popularidade 66</small></span></li></ul></div>
-      <div class="reveal d2"><h3><svg class="ico"><use href="#i-eye"/></svg>Falsos negativos: hits calmos</h3>
-        <ul><li><span>“River Flows In You” (Yiruma)<small>popularidade 71, chance prevista de 1%</small></span></li><li><span>“Cornfield Chase” (Hans Zimmer)<small>popularidade 74</small></span></li><li><span>“Una Mattina” (Ludovico Einaudi)<small>popularidade 70</small></span></li></ul></div>
+      <div class="fp reveal d1"><h3><svg class="ico"><use href="#i-alert"/></svg>Acha que é hit, mas não é</h3>
+        <ul><li><span>Reggaeton, latin e EDM<small>dançantes, altos e energéticos, com “cara de hit”</small></span></li><li><span>Algumas quase lá<small>popularidade 65 e 66, logo abaixo do corte</small></span></li></ul></div>
+      <div class="reveal d2"><h3><svg class="ico"><use href="#i-eye"/></svg>É hit, mas ele não vê</h3>
+        <ul><li><span>“River Flows In You”, Yiruma<small>piano calmo, popularidade 71, chance prevista abaixo de 1%</small></span></li><li><span>“Cornfield Chase”, Hans Zimmer<small>trilha sonora, popularidade 74</small></span></li></ul></div>
     </div>
-    <div class="quote reveal d3" style="margin-top:44px">Vale para a maioria dos casos, mas não para piano e trilha sonora.</div>
+    <div class="quote reveal d3" style="margin-top:44px">O atributo que mais pesou foi a acústica. Mas sucesso também depende de artista, divulgação e momento, e isso não está no áudio.</div>
   </div>
-  <div class="foot"><span></span><span class="pg">11</span></div>
+  <div class="foot"><span class="pg">9</span></div>
 </section>
 
-<!-- ============ 12 · IMPORTANCIA ============ -->
-<section class="slide" data-title="Importância">
-  <div class="rail"></div>
-  <header class="head"><div class="kicker">5 · O que pesa na decisão</div><h2 class="title">Acústica lidera nas duas tarefas</h2><div class="rule"></div></header>
-  <div class="body split" style="grid-template-columns: 1060px 1fr;">
-    <div>
-      <figure class="fig reveal d1"><img class="zoomable" src="assets/fig4.png" alt="Cinco atributos mais importantes por permutação em cada tarefa"><figcaption>Importância por permutação no teste: quanto o escore cai ao embaralhar o atributo.</figcaption></figure>
-      <p class="small muted reveal d3" style="margin-top:22px">Mostra do que o modelo depende, não o que causa sucesso. A variável nova ajudou pouco (+0,003 no F1).</p>
-    </div>
-    <div class="reveal d2">
-      <div class="kicker">E se o corte de hit mudar?</div>
-      <table class="cut">
-        <thead><tr><th>Corte</th><th>% hits</th><th>AP</th><th>× acaso</th></tr></thead>
-        <tbody><tr><td>60</td><td>11,6%</td><td>0,196</td><td class="x">1,7×</td></tr><tr class="cur"><td>70</td><td>3,8%</td><td>0,099</td><td class="x">2,6×</td></tr><tr><td>80</td><td>0,8%</td><td>0,037</td><td class="x">4,8×</td></tr></tbody>
-      </table>
-      <p class="small" style="margin-top:22px">Grandes sucessos têm um perfil de áudio mais marcado que os “quase hits”.</p>
-    </div>
-  </div>
-  <div class="foot"><span></span><span class="pg">12</span></div>
-</section>
-
-<!-- ============ 13 · PLAYLIST ============ -->
+<!-- ============ 10 · PLAYLIST ============ -->
 <section class="slide" data-title="Playlist">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">6 · Tarefa C: playlist misteriosa</div><h2 class="title">Clique numa música e veja o que o modelo acha</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Tarefa C: playlist do grupo</div><h2 class="title">Clique numa música e veja o palpite do modelo</h2><div class="rule"></div></header>
   <div class="body pl">
     <div class="pl-grid reveal d1" id="plGrid"></div>
     <div class="panel-dark pl-card reveal d2" id="plCard">
       <div class="who"><b id="plT"></b><span id="plA"></span></div>
-      <div><div class="lbl">Gênero no CSV</div><div class="val"><span id="plG"></span></div></div>
-      <div><div class="lbl">Gênero previsto</div><div class="val"><span id="plP"></span><em id="plPv"></em></div><div class="meter"><i id="plPc"></i></div></div>
+      <div><div class="lbl" id="plPl">Gênero previsto</div><div class="val"><span id="plP"></span><em id="plPv"></em></div><div class="meter"><i id="plPc"></i></div></div>
       <div><div class="lbl">Chance de hit</div><div class="val"><span id="plH"></span><em id="plHv"></em></div><div class="meter"><i id="plHc"></i><span class="mark"></span></div></div>
-      <div class="pl-sum"><b>Na playlist:</b> gênero certo em 13 de 14 (das que são de um dos 4 gêneros) · hit certo em 16 de 25. <span id="plTr"></span></div>
+      <div class="pl-sum">Gênero certo em <b>13 de 14</b> · hit certo em <b>16 de 25</b>.<br>Músicas de outros estilos (pop, samba) são forçadas a cair num dos 4 gêneros.</div>
     </div>
   </div>
-  <div class="foot"><span></span><span class="pg">13</span></div>
+  <div class="foot"><span class="pg">10</span></div>
 </section>
 
-<!-- ============ 14 · CONCLUSAO ============ -->
-<section class="slide" data-title="Conclusão">
-  <div class="rail"></div>
-  <header class="head"><div class="kicker">6 · Conclusão</div><h2 class="title">O que funcionou e o que não funcionou</h2><div class="rule"></div></header>
-  <div class="body">
-    <div class="comp" style="margin-top:0">
-      <div class="reveal d1"><h3><svg class="ico"><use href="#i-check"/></svg>Funcionou</h3>
-        <ul><li>Tratar duplicatas antes de dividir os dados</li><li>Toda a preparação dentro do pipeline</li><li>Escolher o limiar na validação</li><li>Separar gêneros distantes (Clássica: F1 0,92)</li></ul></div>
-      <div class="reveal d2"><h3 style="background:var(--red)"><svg class="ico"><use href="#i-alert"/></svg>Não funcionou tão bem</h3>
-        <ul><li>Rock contra Hard rock (F1 0,41 no Rock)</li><li>Hit só pelo áudio: 11 acertos a cada 100 alertas</li><li>Limites: 4 gêneros, rótulos com erro, popularidade é uma foto do momento</li></ul></div>
-    </div>
-    <div class="next reveal d3"><span>Próximos passos:</span><span class="chip">separar treino e teste por artista</span><span class="chip">gênero como atributo na tarefa B</span><span class="chip">gradient boosting</span></div>
-  </div>
-  <div class="foot"><span></span><span class="pg">14</span></div>
-</section>
-
-<!-- ============ 15 · VEREDITO ============ -->
+<!-- ============ 11 · VEREDITO ============ -->
 <section class="slide dark" data-title="Veredito">
-  <div class="verdict">
+  <div class="verdict" style="top:230px">
     <div class="kicker reveal d1">O veredito do detetive</div>
-    <p class="reveal d2">Os números do áudio entregam o <em>estilo</em> de uma música, mas não o <em>sucesso</em> dela.</p>
-    <div class="sub2 reveal d3">Popularidade depende de artista, divulgação e momento, e nada disso está no arquivo.</div>
+    <p class="reveal d2">O áudio entrega o <em>estilo</em> de uma música, mas não o <em>sucesso</em> dela.</p>
+    <div class="sub2 reveal d3">Os modelos separam bem gêneros distantes e tropeçam nos vizinhos. Para hits, ordenam melhor que o acaso, mas acertam só 11 a cada 100 alertas.</div>
+    <div class="next reveal d4" style="margin-top:44px"><span style="color:var(--on-dark)">Próximos passos:</span><span class="chip">separar treino e teste por artista</span><span class="chip">usar o gênero na tarefa B</span><span class="chip">gradient boosting</span></div>
   </div>
-  <div class="foot"><span></span><span class="pg">15</span></div>
+  <div class="foot"><span class="pg">11</span></div>
 </section>
 
-<!-- ============ 16 · OBRIGADO ============ -->
+<!-- ============ 12 · OBRIGADO ============ -->
 <section class="slide dark" data-title="Obrigado">
   <div class="wave" aria-hidden="true" style="bottom:auto;top:300px">
     <span style="--h:120px;--d:0s"></span><span style="--h:220px;--d:.2s"></span><span style="--h:160px;--d:.4s"></span><span style="--h:280px;--d:.1s"></span><span style="--h:190px;--d:.5s"></span><span style="--h:250px;--d:.3s"></span><span style="--h:130px;--d:.6s"></span>
@@ -663,7 +601,6 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
   <div class="thanks">
     <h2 class="reveal d1">Obrigado!</h2>
     <div class="who reveal d2">Perguntas?</div>
-    <div class="mail reveal d3">Código no Colab · análise completa no relatório</div>
   </div>
 </section>
 
@@ -682,7 +619,7 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 
 <nav class="deck-controls" aria-label="Navegação">
   <button id="prevBtn" title="Anterior (←)">‹</button>
-  <span class="count" id="count">1 / 16</span>
+  <span class="count" id="count">1 / 12</span>
   <button id="nextBtn" title="Próximo (→)">›</button>
   <button id="notesBtn" title="Anotações (N)">N</button>
   <button id="fsBtn" title="Tela cheia (F)">⤢</button>
@@ -758,24 +695,7 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
   <path d="M15.232 3.36a1 1 0 0 1 1.382 -.15l.093 .083l4 4a1 1 0 0 1 -1.32 1.497l-.094 -.083l-3.226 -3.225l-4.299 5.158a1 1 0 0 1 -1.1 .303l-.115 -.049l-3.254 -1.626l-2.499 3.332a1 1 0 0 1 -1.295 .269l-.105 -.069a1 1 0 0 1 -.269 -1.295l.069 -.105l3 -4a1 1 0 0 1 1.137 -.341l.11 .047l3.291 1.645l4.494 -5.391z" /></symbol>
 </svg>
 
-<script type="application/json" id="notesData">[
-"Apresentar o grupo. O trabalho se chama Spotify Detective: investigamos se os números de áudio que o Spotify calcula para cada faixa bastam para reconhecer o gênero e o sucesso de uma música.",
-"A apresentação tem seis partes: a pergunta e os dados, a preparação, os modelos, os resultados de gênero, os resultados de hit e, por fim, a playlist do grupo e a conclusão.",
-"São três tarefas. Na A, classificar quatro gêneros; Rock e Hard rock entram justamente por serem parecidos. Na B, prever se a música é um hit, ou seja, popularidade 70 ou mais. Na C, bônus, aplicar os dois modelos a uma playlist nossa.",
-"A primeira descoberta: uma linha não é uma música. São 114 mil linhas, mas só 78.916 músicas. A mesma faixa aparece em vários gêneros e em várias edições. O exemplo do Taki Taki: popularidade 76 no single e 2 numa coletânea. Se uma cópia cai no treino e outra no teste, o modelo decora em vez de aprender.",
-"Na exploração, a energia já conta a história: a Clássica se separa sozinha, o Hip-hop se destaca pela fala e pela dança, e o Rock fica no meio, perto do Hard rock. À direita, a popularidade: só 3,78% das músicas passam do corte de 70. As demais figuras estão no notebook.",
-"Por isso a limpeza vem antes da divisão. Criamos uma chave por música com artista e título normalizados, tiramos da tarefa A as 40 músicas que estavam em mais de um dos quatro gêneros e mantivemos uma linha por música, a mais popular. A divisão é estratificada, 80/20, semente 42, e imputação, one-hot e padronização ficam num pipeline ajustado só no treino. A variável nova é dançabilidade vezes energia.",
-"Comparamos três famílias: Regressão Logística, k-NN e Random Forest, contra um baseline que sempre chuta a classe mais comum. Os hiperparâmetros saíram de um grid search com validação cruzada de 5 dobras, só no treino. Na tarefa A usamos F1 macro; na B, precisão média, porque a acurácia engana: chutar 'não hit' sempre já dá 96%.",
-"Na tarefa A, a Random Forest chegou a 0,703 de F1 macro e 73% de acurácia no teste, contra 0,111 do baseline. Os três modelos ficaram próximos: com estes atributos, um modelo mais complexo ganha pouco. A matriz à direita mostra onde estão os erros.",
-"Por gênero, a Clássica tem F1 de 0,92 e o Rock só 0,41. 42 das 105 músicas de Rock viraram Hard rock. E um caso curioso: DragonForce e Dream Theater estão rotulados como Clássica no CSV; o modelo disse Hard rock, e com razão.",
-"Na tarefa B, a Random Forest ordena bem: precisão média quase três vezes a do acaso e ROC-AUC de 0,75. O problema é decidir. Clicar nos dois botões: com limiar 0,5 ela marca quase 4 mil músicas; com o limiar ajustado na validação, 0,60, os alarmes falsos caem pela metade e o F1 do hit sobe. Na Logística, com 0,5, só uma música era marcada como hit.",
-"Os erros têm padrão. Os falsos positivos são reggaeton, latin e EDM: dançantes e energéticos, com cara de hit, e alguns logo abaixo do corte. Os falsos negativos são hits calmos de piano e trilha sonora, como River Flows In You e Cornfield Chase.",
-"A acústica é o atributo mais importante nas duas tarefas. Isso mostra do que o modelo depende, não o que causa sucesso. Mudando o corte de hit, a precisão média cai, mas fica cada vez melhor em relação ao acaso: os grandes sucessos têm um perfil mais marcado.",
-"Agora a nossa playlist. Clicar em algumas: Blinding Lights virou Hard rock; Envolver e Negro Drama viraram Hip-hop; as peças clássicas saem com quase 100% de confiança. No hit, ele erra Bohemian Rhapsody e God's Plan, hits que fogem do perfil de festa. Ressalva: algumas estavam no treino.",
-"Resumindo: funcionou tratar as duplicatas antes de dividir, manter tudo no pipeline e escolher o limiar no treino. Não funcionou tão bem separar Rock de Hard rock nem prever hits só pelo áudio. Próximos passos: separar por artista, usar o gênero na tarefa B e testar gradient boosting.",
-"O veredito do detetive: os números do áudio entregam o estilo de uma música, mas não o sucesso dela.",
-"Obrigado. Ficamos à disposição para perguntas."
-]</script>
+<script type="application/json" id="notesData">["André Micael abre: apresentar o grupo. Spotify Detective: investigamos se os números de áudio do Spotify bastam para reconhecer o gênero e o sucesso de uma música.", "Três tarefas. A: classificar quatro gêneros, com Rock e Hard rock de propósito, por serem parecidos. B: prever se a música é hit, popularidade 70 ou mais. C, bônus: aplicar os modelos à nossa playlist.", "Primeira descoberta: uma linha não é uma música. São 114 mil linhas, mas 78.916 músicas, porque a mesma faixa aparece em vários gêneros e edições. Taki Taki tem popularidade 76 no single e 2 numa coletânea. Se uma cópia cai no treino e outra no teste, o modelo decora em vez de aprender.", "A energia já separa a Clássica dos outros gêneros. O Rock fica no meio, perto do Hard rock. E só 3,8% das músicas passam do corte de 70: a tarefa B é de classe rara. Passo para o André Micheias.", "André Micheias: por isso limpamos antes de dividir. Uma linha por música, a versão mais popular; tiramos da tarefa A as 40 músicas que estavam em mais de um gênero; dividimos 80/20 estratificado; e toda a preparação fica num pipeline ajustado só no treino. A variável nova é dançabilidade vezes energia, a 'música de festa'.", "Três famílias de modelos, contra um baseline que chuta a classe mais comum. Hiperparâmetros por grid search com validação cruzada de 5 dobras, só no treino. Na A usamos F1 macro; na B, precisão média, porque chutar 'não hit' sempre já dá 96% de acurácia. A Random Forest venceu nas duas.", "Na tarefa A, F1 macro de 0,70 contra 0,11 do baseline. Clássica é fácil, 0,92; o Rock fica em 0,41, e 40% dele virou Hard rock. Curiosidade: DragonForce e Dream Theater estão como Clássica no CSV; o modelo disse Hard rock, com razão. Passo para o Pedro Martins.", "Pedro Martins: na tarefa B, o modelo ordena bem, três vezes melhor que o acaso, mas decidir é difícil. Clicar nos botões: com 0,5 ele marca quase 4 mil músicas; com o limiar escolhido na validação, os alarmes falsos caem pela metade.", "Os erros têm padrão: ele acha que reggaeton e EDM são hits, e não reconhece hits calmos de piano e trilha sonora. A acústica foi o atributo mais importante nas duas tarefas.", "Nossa playlist: clicar em algumas. Blinding Lights virou Hard rock; Envolver virou Hip-hop; as peças clássicas saem com quase 100% de confiança. No hit, erra Bohemian Rhapsody e God's Plan, que fogem do perfil de festa.", "Veredito: o áudio entrega o estilo, mas não o sucesso, que depende de artista, divulgação e momento. Próximos passos: separar treino e teste por artista, usar o gênero na tarefa B e testar gradient boosting.", "Obrigado. Perguntas?"]</script>
 <script>
 /* ===========================================
    SLIDE PRESENTATION CONTROLLER
@@ -935,12 +855,13 @@ function pickGroup(container, items, cls = 'on', onPick) {
 }
 function countUp(el, to, ms = 1100) {
   const t0 = performance.now();
-  const tick = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+  const tick = (t) => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('pt-BR'); if (p < 1) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }
 
 /* === CONTADORES (slide 4) === */
-deck.on(3, () => document.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count)));
+deck.on(2, () => document.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count)));
+if (deck.current === 2) deck.show(2);
 
 /* === PREPARACAO: passos clicáveis === */
 const chevs = [...document.querySelectorAll('#chevs .chev')], chevD = [...document.querySelectorAll('#chevDesc div')];
@@ -948,14 +869,14 @@ pickGroup(null, chevs, 'on', (i) => { chevD.forEach((d, k) => d.classList.toggle
 
 /* === TAREFA B: alternar o limiar === */
 const THR = [
-  { prev: '3.986', tp: '345', fp: '3.641', p: '0,087', r: '0,578', f: '0,151', note: 'Com 0,5, a Random Forest (com pesos balanceados) marca hits demais. Na Logística e no k-NN, o contrário: quase <b>nenhum</b> hit passa de 0,5.' },
-  { prev: '1.804', tp: '203', fp: '1.601', p: '0,113', r: '0,340', f: '0,169', note: 'Limiar escolhido na validação cruzada: <b>metade dos alarmes falsos</b>, F1 do hit maior, ao custo de encontrar menos hits.' },
+  { prev: '3.986', tp: '345', fp: '3.641', note: 'Com 0,5, a Random Forest marca hits demais: acha 58% dos hits, mas com mais de 3.600 alarmes falsos.' },
+  { prev: '1.804', tp: '203', fp: '1.601', note: 'Com o limiar escolhido no treino, os alarmes falsos <b>caem pela metade</b>, ao custo de achar menos hits.' },
 ];
 const tBtns = [...document.querySelectorAll('#thrToggle button')];
 function setThr(k) {
   const d = THR[k];
   tBtns.forEach((b, i) => b.classList.toggle('on', i === k));
-  [['tPrev', 'prev'], ['tTp', 'tp'], ['tFp', 'fp'], ['tP', 'p'], ['tR', 'r'], ['tF', 'f']].forEach(([id, key]) => { document.getElementById(id).textContent = d[key]; });
+  [['tPrev', 'prev'], ['tTp', 'tp'], ['tFp', 'fp']].forEach(([id, key]) => { document.getElementById(id).textContent = d[key]; });
   document.getElementById('tNote').innerHTML = d.note;
 }
 tBtns.forEach((b, i) => b.addEventListener('click', () => setThr(i)));
@@ -1006,18 +927,18 @@ function plShow(i) {
   const nos4 = gs.some((x) => QUATRO.includes(x));
   const okG = gs.includes(COD[p]);
   const hit = pop >= 70, prevHit = ph >= 0.6;
-  document.getElementById('plT').textContent = t; document.getElementById('plA').textContent = a;
-  document.getElementById('plG').textContent = g;
-  document.getElementById('plP').innerHTML = `${p} ` + (nos4 ? (okG ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '<span style="color:var(--on-dark);font-size:22px">fora dos 4 gêneros</span>');
+  document.getElementById('plT').textContent = t; document.getElementById('plA').textContent = `${a} · no CSV: ${gs[0]}`;
+  document.getElementById('plP').innerHTML = `${p} ` + (nos4 ? (okG ? '<span class="ok">✓</span>' : '<span class="no">✗</span>') : '');
+  
   document.getElementById('plPv').textContent = `confiança ${pct(conf)}`;
   document.getElementById('plPc').style.width = pct(conf);
   document.getElementById('plH').innerHTML = `${prevHit ? 'Hit' : 'Não hit'} ` + (prevHit === hit ? '<span class="ok">✓</span>' : '<span class="no">✗</span>');
-  document.getElementById('plHv').textContent = `${pct(ph)} · popularidade real ${pop}`;
+  document.getElementById('plHv').textContent = `${pct(ph)} · real: ${pop}`;
   document.getElementById('plHc').style.width = pct(ph);
-  const tr = [nos4 && trA === 'sim' ? 'tarefa A' : '', trB === 'sim' ? 'tarefa B' : ''].filter(Boolean);
-  document.getElementById('plTr').textContent = tr.length ? `Esta música estava no treino da ${tr.join(' e da ')}.` : 'Esta música não estava no treino.';
 }
 plShow(16);
+
+/* === Contadores com separador de milhar === */
 </script>
 </body>
 </html>
