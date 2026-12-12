@@ -396,6 +396,57 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 .imp { grid-template-columns: 960px 1fr; margin-top: 40px; }
 .b-row .fig, .imp .fig { padding: 10px; }
 .b-row .alist li { font-size: 26px; padding: 12px 0; }
+
+/* === Slides 1 a 4: versão mais explicativa === */
+.cover-facts { position: absolute; left: 96px; top: 800px; display: flex; flex-wrap: wrap; gap: 16px; max-width: 1360px; }
+.cover-facts span { padding: 12px 26px; border-radius: 999px; border: 2px solid #60A5FA55; color: var(--on-dark); font: 600 22px var(--font-body); }
+.cover-facts b { color: #fff; }
+.q-lead { position: absolute; left: 96px; right: 96px; top: 300px; font: italic 500 32px/1.4 var(--font-body); color: var(--on-dark); }
+.q-lead b { color: #fff; font-style: normal; }
+.q-grid { position: absolute; left: 96px; right: 96px; top: 380px; bottom: 100px; display: grid; grid-template-columns: 900px 1fr; gap: 56px; align-items: start; }
+.q-box { background: #FFFFFF0D; border: 1px solid #FFFFFF1F; border-radius: 22px; padding: 28px 34px; }
+.q-box h3 { font: 700 30px var(--font-display); color: #fff; margin-bottom: 20px; }
+.ficha { display: grid; grid-template-columns: 180px repeat(3, 1fr); gap: 16px 24px; align-items: center; }
+.fs-head { font: 700 23px/1.2 var(--font-display); color: #fff; }
+.fs-head small { display: block; font: 500 18px var(--font-body); color: var(--blue-lt); margin-top: 4px; }
+.fs-attr { font: 600 22px var(--font-body); color: var(--on-dark); }
+.fs-cell { display: grid; grid-template-columns: 1fr 56px; align-items: center; gap: 10px; }
+.fs-bar { height: 14px; border-radius: 7px; background: #FFFFFF1A; overflow: hidden; }
+.fs-bar i { display: block; height: 100%; width: var(--w); min-width: 3px; background: var(--blue-lt); border-radius: 7px; }
+.fs-cell b { font: 700 22px var(--font-body); color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
+.q-note { font-size: 21px; line-height: 1.4; color: var(--on-dark); margin-top: 20px; }
+.tasks { display: grid; gap: 20px; }
+.task { display: grid; grid-template-columns: 72px 1fr; gap: 4px 24px; background: #FFFFFF0D; border: 1px solid #FFFFFF1F; border-radius: 22px; padding: 22px 28px; }
+.task .lt { grid-row: span 2; width: 72px; height: 72px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; font: 800 34px var(--font-display); color: #fff; }
+.task:last-child .lt { background: var(--green); }
+.task h3 { font: 700 30px var(--font-display); color: #fff; }
+.task p { font-size: 23px; line-height: 1.4; color: var(--on-dark); }
+.task p b { color: #fff; }
+.metrics.expl .l { font-size: 24px; line-height: 1.35; }
+.d-low { display: grid; grid-template-columns: 1.12fr 1fr; gap: 48px; margin-top: 40px; align-items: start; }
+.d-low h3 { font: 700 30px var(--font-display); color: var(--ink); display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.d-low h3 svg { width: 36px; height: 36px; color: var(--blue); }
+.tk-ex table { width: 100%; border-collapse: collapse; font-size: 22px; }
+.tk-ex th { text-align: left; font: 700 17px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 14px 8px 0; border-bottom: 2px solid var(--line); }
+.tk-ex td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tk-ex td small { display: block; font-size: 18px; color: var(--muted); }
+.tk-ex td.pop { font: 800 30px var(--font-display); color: var(--green-dk); text-align: center; }
+.tk-ex td.pop.low { color: #DC2626; }
+.tk-ex .gs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tk-ex .gs span { font-size: 17px; padding: 2px 12px; border-radius: 999px; background: var(--tint); }
+.tk-ex .tot { margin-top: 12px; font-size: 21px; color: var(--muted); }
+.why { display: grid; gap: 20px; }
+.why .card { padding: 26px 30px; }
+.why .card p { font-size: 24px; line-height: 1.4; }
+.ex-left { display: grid; gap: 18px; align-content: start; }
+.med { width: 100%; border-collapse: collapse; font-size: 23px; }
+.med caption { caption-side: top; text-align: left; font: 700 22px var(--font-display); color: var(--ink); padding-bottom: 6px; }
+.med th { font: 700 16px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 6px 18px; border-bottom: 2px solid var(--line); }
+.med th:first-child, .med td:first-child { text-align: left; }
+.med td { padding: 6px 18px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.med tr.hl td { background: var(--tint); font-weight: 700; color: var(--ink); }
+.med tr.hl td.hi { color: var(--blue); font-weight: 800; }
+.ex-right li { font-size: 26px; padding: 16px 0; }
 </style>
 </head>
 <body>
@@ -422,17 +473,29 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
     <div><b>Discentes:</b> André Micael · André Micheias · Pedro Martins</div>
     <div><b>Docente:</b> Profª. Drª. Claudia Aparecida Martins</div>
   </div>
-  <div class="cover-date reveal d5">Dezembro de 2026</div>
+  <div class="cover-facts reveal d5">
+    <span><b>Spotify Tracks Dataset</b> (Kaggle) · 114 mil faixas</span>
+    <span><b>3 tarefas:</b> gênero, hit e playlist</span>
+    <span><b>Python</b> · pandas · scikit-learn</span>
+  </div>
+  <div class="cover-date reveal d6">Dezembro de 2026</div>
 </section>
 
 <!-- ============ 02 · A PERGUNTA (pessoa 1) ============ -->
 <section class="slide dark" data-title="A pergunta">
-  <header class="head"><div class="kicker">A pergunta</div><h2 class="title">Só pelo som, dá para saber o gênero de uma música e se ela vai fazer sucesso?</h2><div class="rule"></div></header>
-  <p class="lead dark-lead reveal d1">O Spotify descreve cada faixa com notas de 0 a 1, como energia, dançabilidade e presença de fala. Sem saber o nome, o artista ou a letra, usamos só essas notas para responder três perguntas:</p>
-  <div class="pillars" style="top:500px">
-    <div class="pillar reveal d2"><div class="orb"><svg class="ico"><use href="#i-layout"/></svg></div><h3>A · Gênero</h3><p>Separar Clássica, Hip-hop, Rock e Hard rock. Os dois últimos são parecidos de propósito.</p></div>
-    <div class="pillar reveal d3"><div class="orb"><svg class="ico"><use href="#i-award"/></svg></div><h3>B · Hit</h3><p>Prever se a música tem popularidade 70 ou mais, de uma escala de 0 a 100</p></div>
-    <div class="pillar reveal d4"><div class="orb"><svg class="ico"><use href="#i-play"/></svg></div><h3>C · Playlist</h3><p>Testar os dois modelos em 25 músicas escolhidas pelo grupo</p></div>
+  <header class="head"><div class="kicker">A investigação</div><h2 class="title">Só pelo som, dá para saber o gênero de uma música e se ela vai fazer sucesso?</h2><div class="rule"></div></header>
+  <p class="q-lead reveal d1">A regra do detetive: o modelo só vê os <b>números do áudio</b>, nunca o nome, o artista ou a letra.</p>
+  <div class="q-grid">
+    <div class="q-box reveal d2">
+      <h3>Como o Spotify descreve uma música (notas de 0 a 1)</h3>
+      <div class="ficha"><div></div><div class="fs-head">Clair de Lune<small>Debussy · clássica</small></div><div class="fs-head">Back In Black<small>AC/DC · hard rock</small></div><div class="fs-head">God's Plan<small>Drake · hip-hop</small></div><div class="fs-attr">Energia</div><div class="fs-cell"><div class="fs-bar"><i style="--w:1%"></i></div><b>0,01</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:70%"></i></div><b>0,70</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:45%"></i></div><b>0,45</b></div><div class="fs-attr">Dançabilidade</div><div class="fs-cell"><div class="fs-bar"><i style="--w:34%"></i></div><b>0,34</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:31%"></i></div><b>0,31</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:75%"></i></div><b>0,75</b></div><div class="fs-attr">Fala</div><div class="fs-cell"><div class="fs-bar"><i style="--w:4%"></i></div><b>0,04</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:5%"></i></div><b>0,05</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:11%"></i></div><b>0,11</b></div><div class="fs-attr">Acústica</div><div class="fs-cell"><div class="fs-bar"><i style="--w:99%"></i></div><b>0,99</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:1%"></i></div><b>0,01</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:3%"></i></div><b>0,03</b></div><div class="fs-attr">Instrumental</div><div class="fs-cell"><div class="fs-bar"><i style="--w:91%"></i></div><b>0,91</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:1%"></i></div><b>0,01</b></div><div class="fs-cell"><div class="fs-bar"><i style="--w:0%"></i></div><b>0,00</b></div></div>
+      <p class="q-note">Valores reais do CSV. Repare que a Clássica já se destaca: quase sem energia, muito acústica e instrumental.</p>
+    </div>
+    <div class="tasks">
+      <div class="task reveal d3"><span class="lt">A</span><h3>Qual é o gênero?</h3><p>Clássica, Hip-hop, Rock ou Hard rock. O enunciado pede gêneros parecidos: <b>Rock e Hard rock</b> são o desafio.</p></div>
+      <div class="task reveal d4"><span class="lt">B</span><h3>É um hit?</h3><p>Hit é popularidade <b>70 ou mais</b>, numa escala de 0 a 100. Só 3,8% das músicas chegam lá.</p></div>
+      <div class="task reveal d5"><span class="lt">C</span><h3>E na nossa playlist?</h3><p>Os dois modelos aplicados a <b>25 músicas</b> escolhidas pelo grupo, de Queen a Anitta.</p></div>
+    </div>
   </div>
   <div class="foot"><span class="pg">2</span></div>
 </section>
@@ -440,18 +503,31 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 <!-- ============ 03 · DADOS ============ -->
 <section class="slide" data-title="Dados">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">Os dados</div><h2 class="title">Primeira pista: uma linha não é uma música</h2><div class="rule"></div></header>
+  <header class="head"><div class="kicker">Os dados</div><h2 class="title">Primeira descoberta: uma linha não é uma música</h2><div class="rule"></div></header>
   <div class="body">
-    <div class="metrics" style="margin-top:0">
-      <div class="metric reveal d1"><div class="v"><span data-count="114000">0</span></div><div class="l">linhas no Spotify Tracks Dataset</div></div>
-      <div class="metric reveal d2"><div class="v"><span data-count="89741">0</span></div><div class="l">faixas diferentes (track_id)</div></div>
-      <div class="metric reveal d3"><div class="v"><span data-count="78915">0</span></div><div class="l">músicas depois de juntar as cópias (artista + título)</div></div>
+    <div class="metrics expl" style="margin-top:0">
+      <div class="metric reveal d1"><div class="v"><span data-count="114000">0</span></div><div class="l">linhas no CSV: cada linha é uma faixa dentro de um gênero</div></div>
+      <div class="metric reveal d2"><div class="v"><span data-count="89741">0</span></div><div class="l">faixas diferentes: a mesma faixa se repete em vários gêneros</div></div>
+      <div class="metric reveal d3"><div class="v"><span data-count="78915">0</span></div><div class="l">músicas, juntando álbum, coletânea e single pelo artista + título</div></div>
     </div>
-    <div class="twin" style="margin-top:48px">
-      <div class="card reveal d4"><h3><svg class="ico"><use href="#i-files"/></svg>Por que os números caem</h3><p>16.299 faixas aparecem em mais de um gênero, e 6.250 músicas saem em mais de uma versão (álbum, coletânea, single). “Taki Taki” tem popularidade <b>76</b> no single e <b>2</b> numa coletânea.</p></div>
-      <div class="card reveal d5"><h3><svg class="ico"><use href="#i-alert"/></svg>Por que isso importa</h3><p>Se uma cópia vai para o treino e outra para o teste, o modelo reconhece a música em vez de aprender o gênero, e o teste fica melhor do que deveria.</p></div>
+    <div class="d-low">
+      <div class="tk-ex reveal d4">
+        <h3><svg class="ico"><use href="#i-files"/></svg>Exemplo real: “Taki Taki” ocupa 13 linhas</h3>
+        <table>
+          <thead><tr><th>Versão</th><th style="text-align:center">Popularidade</th><th>Gêneros em que aparece</th></tr></thead>
+          <tbody>
+            <tr><td>Single<small>Taki Taki (with Selena Gomez…)</small></td><td class="pop">76</td><td><div class="gs"><span>dance</span><span>edm</span><span>electro</span><span>electronic</span><span>pop</span></div></td></tr>
+            <tr><td>Álbum<small>Carte Blanche</small></td><td class="pop">73</td><td><div class="gs"><span>dance</span><span>edm</span><span>electro</span><span>electronic</span></div></td></tr>
+            <tr><td>Coletânea<small>Fiesta portatil</small></td><td class="pop low">2</td><td><div class="gs"><span>dance</span><span>edm</span><span>electro</span><span>electronic</span></div></td></tr>
+          </tbody>
+        </table>
+        <p class="tot">Na base inteira: 16.299 faixas aparecem em mais de um gênero, e 6.250 músicas têm mais de uma versão.</p>
+      </div>
+      <div class="why">
+        <div class="card reveal d5"><h3><svg class="ico"><use href="#i-alert"/></svg>Por que isso importa</h3><p>Se uma cópia vai para o treino e outra para o teste, o modelo <b>reconhece a música</b> em vez de aprender o gênero, e o resultado parece melhor do que é.</p></div>
+        <div class="card reveal d6"><h3><svg class="ico"><use href="#i-filter"/></svg>Outros problemas</h3><p>Só uma linha tem valores ausentes, mas há zeros que são <b>falha de medição</b>: 157 faixas com andamento 0 e 163 com compasso 0.</p></div>
+      </div>
     </div>
-    <p class="small muted reveal d6" style="margin-top:34px">Outras pistas: só uma linha tem valores ausentes, mas há zeros que são falhas de medição (157 faixas com andamento 0 e 163 com compasso 0).</p>
   </div>
   <div class="foot"><span class="pg">3</span></div>
 </section>
@@ -459,14 +535,19 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
 <!-- ============ 04 · EXPLORACAO ============ -->
 <section class="slide" data-title="Exploração">
   <div class="rail"></div>
-  <header class="head"><div class="kicker">Análise exploratória</div><h2 class="title">Clássica se entrega; hit é raro</h2><div class="rule"></div></header>
-  <div class="body split" style="grid-template-columns: 1080px 1fr;">
-    <figure class="fig reveal d1"><img class="zoomable" src="assets/fig1.png" alt="Energia por gênero e distribuição da popularidade"><figcaption>A: energia por gênero (cada caixa mostra a metade central das músicas). B: quantas músicas há em cada faixa de popularidade; a linha tracejada é o corte de 70.</figcaption></figure>
-    <ul class="alist">
-      <li class="reveal d2"><svg class="ico"><use href="#i-chart"/></svg><span><b>Clássica</b> tem energia 0,14 e acústica 0,97; o Hard rock tem energia 0,84. Separar os dois é fácil.</span></li>
-      <li class="reveal d3"><svg class="ico"><use href="#i-filter"/></svg><span>O <b>Rock</b> fica no meio: energia parecida com a do Hip-hop e caixa sobreposta à do Hard rock. Ali devem estar os erros.</span></li>
-      <li class="reveal d4"><svg class="ico"><use href="#i-award"/></svg><span>Só <b>3,8%</b> chegam a 70. Um modelo que sempre diz “não é hit” acerta 96%.</span></li>
-      <li class="reveal d5"><svg class="ico"><use href="#i-sitemap"/></svg><span>Nenhum par passa de <b>r = 0,8</b>, mas as escalas variam muito e pedem padronização.</span></li>
+  <header class="head"><div class="kicker">Análise exploratória</div><h2 class="title">Clássica é fácil de separar; hit é raro</h2><div class="rule"></div></header>
+  <div class="body split" style="grid-template-columns: 940px 1fr; gap: 56px;">
+    <div class="ex-left">
+      <figure class="fig reveal d1"><img class="zoomable" src="assets/fig1.png" alt="Energia por gênero e distribuição da popularidade"><figcaption>A: cada caixa reúne a metade central das músicas do gênero; a linha do meio é a mediana. B: músicas por faixa de popularidade; o tracejado é o corte de 70.</figcaption></figure>
+      <table class="med reveal d2"><caption>Valor típico (mediana) de cada gênero, de 0 a 1</caption>
+        <thead><tr><th>Gênero</th><th>Energia</th><th>Acústica</th><th>Instrumental</th><th>Fala</th></tr></thead>
+        <tbody><tr class="hl"><td>Clássica</td><td class="hi">0,14</td><td class="hi">0,97</td><td class="hi">0,86</td><td>0,04</td></tr><tr><td>Hip-hop</td><td>0,71</td><td>0,15</td><td>0,00</td><td>0,10</td></tr><tr><td>Rock</td><td>0,69</td><td>0,10</td><td>0,00</td><td>0,04</td></tr><tr><td>Hard rock</td><td>0,84</td><td>0,01</td><td>0,00</td><td>0,05</td></tr></tbody></table>
+    </div>
+    <ul class="alist ex-right">
+      <li class="reveal d3"><svg class="ico"><use href="#i-chart"/></svg><span><b>Clássica:</b> pouca energia, muito acústica e instrumental. Nenhum outro gênero tem esse perfil.</span></li>
+      <li class="reveal d4"><svg class="ico"><use href="#i-filter"/></svg><span><b>Rock:</b> energia parecida com a do Hip-hop e perfil acústico perto do Hard rock. É onde o modelo deve errar.</span></li>
+      <li class="reveal d5"><svg class="ico"><use href="#i-award"/></svg><span><b>Hit é raro:</b> só 3,8% chegam a 70. Quem sempre diz “não é hit” acerta 96%, então a acurácia não serve na tarefa B.</span></li>
+      <li class="reveal d6"><svg class="ico"><use href="#i-sitemap"/></svg><span>Nenhum par de atributos passa de <b>r = 0,8</b>, mas as escalas são diferentes e pedem padronização.</span></li>
     </ul>
   </div>
   <div class="foot"><span class="pg">4</span></div>
@@ -642,7 +723,7 @@ table.cmp.res-tab tr.base td { color: var(--muted); }
   <path d="M15.232 3.36a1 1 0 0 1 1.382 -.15l.093 .083l4 4a1 1 0 0 1 -1.32 1.497l-.094 -.083l-3.226 -3.225l-4.299 5.158a1 1 0 0 1 -1.1 .303l-.115 -.049l-3.254 -1.626l-2.499 3.332a1 1 0 0 1 -1.295 .269l-.105 -.069a1 1 0 0 1 -.269 -1.295l.069 -.105l3 -4a1 1 0 0 1 1.137 -.341l.11 .047l3.291 1.645l4.494 -5.391z" /></symbol>
 </svg>
 
-<script type="application/json" id="notesData">["André Micael abre: apresentar o grupo. Spotify Detective: investigamos se os números de áudio do Spotify bastam para reconhecer o gênero e o sucesso de uma música.", "Três tarefas. A: classificar quatro gêneros, com Rock e Hard rock de propósito, por serem parecidos. B: prever se a música é hit, popularidade 70 ou mais. C, bônus: aplicar os modelos à nossa playlist.", "Primeira descoberta: uma linha não é uma música. São 114 mil linhas, mas 78.915 músicas depois de juntar as cópias, porque a mesma faixa aparece em vários gêneros e edições. Taki Taki tem popularidade 76 no single e 2 numa coletânea. Se uma cópia cai no treino e outra no teste, o modelo reconhece a música em vez de aprender. Também há zeros que são falha de medição, como 157 faixas com andamento zero.", "A energia já separa a Clássica dos outros gêneros. O Rock fica no meio, perto do Hard rock. Só 3,8% das músicas chegam a 70, então a tarefa B é de classe rara. Nenhum par de atributos passa de 0,8 de correlação, mas as escalas são muito diferentes, e por isso padronizamos. Passo para o André Micheias.", "André Micheias:\nSLIDE 5 — PREPARAÇÃO DOS DADOS (~1 min)\n- Regra central: limpar e consolidar ANTES de dividir em treino e teste para evitar vazamento de dados.\n- Passo 1: agrupamos cópias pela chave artista + título normalizados, ficando com a versão mais popular (114 mil linhas viram 78.915 músicas na base B).\n- Passo 2: na Tarefa A, removemos 40 músicas (150 linhas) com rótulos conflitantes entre os 4 gêneros, restando 2.815 músicas.\n- Passo 3: divisão 80/20 estratificada (semente 42), preservando proporções e sem nenhuma música compartilhada entre treino e teste.\n- Passo 4: dentro do Pipeline, aprendemos apenas no treino a mediana (para zeros de andamento e duração), one-hot para tonalidade e compasso, e padronização só para Logística e k-NN (lembrando que duração, andamento e loudness têm escalas diferentes de 0 a 1).\n- Variável nova: danca_x_energia é criada antes do Pipeline porque usa só valores da própria música; na validação da Logística o ganho foi mínimo (dentro do ruído).", "SLIDE 6 — MODELOS E VALIDAÇÃO (~1 min)\n- Comparamos 3 famílias diferentes (linear, vizinhança e árvores) mais um baseline que sempre chuta a classe mais frequente.\n- Todas as escolhas de modelo, hiperparâmetros (13 configs na A, 16 na B) e do limiar de decisão da tarefa B foram feitas APENAS no treino via validação cruzada estratificada de 5 dobras.\n- Destaque técnico: o Pipeline roda dentro de cada dobra, então a mediana e a padronização são recalculadas só nas 4 dobras de treino.\n- Na Tarefa A usamos F1 macro (dá peso igual a cada gênero); a Random Forest teve F1 macro de validação de 0,7464 (Logística ficou próxima, sem que isso prove empate estatístico).\n- Na Tarefa B usamos AP (Precisão Média) porque hits são raros (3,78%); a Random Forest teve AP de validação de 0,1115 e limiar escolhido no treino em 0,6004 (~0,60). Só depois abrimos o teste.", "SLIDE 7 — RESULTADOS DA TAREFA A: GÊNERO (~1 min)\n- Agora sim no conjunto de TESTE (563 músicas inéditas): a Random Forest alcançou F1 macro de 0,7029 e acurácia de 73,18%, muito acima do baseline (0,1107).\n- Note que Regressão Logística (0,6950) e k-NN (0,6836) ficaram muito próximos: um modelo mais complexo trouxe ganho modesto aqui.\n- Olhando por gênero: Clássica (0,92) e Hip-hop (0,78) se separam muito bem, mas o Rock cai para 0,41.\n- O motivo principal aparece na matriz de confusão: 42 das 105 faixas de Rock (40%) foram previstas como Hard rock, e 27 de Hard rock viraram Rock.\n- Curiosidade na análise de erros: faixas de DragonForce e Dream Theater vieram rotuladas como Clássica no CSV e foram previstas como Hard rock — isso sugere problemas de rotulagem na base, sem afirmar que o modelo acerta sempre.\nPasso para o Pedro Martins.", "Pedro Martins:\nSLIDE 8 — RESULTADOS DA TAREFA B: HIT E LIMIAR (~1 min)\n- Ponto-chave para não confundir: o corte de popularidade (>= 70) define o rótulo real na base; já o limiar de decisão (0,50 vs 0,60) é o ponto de corte no escore do modelo para prever hit.\n- No teste (15.783 músicas, só 597 hits = 3,78%), elevar o limiar de 0,50 para 0,6004 (~0,60, escolhido na validação do treino) derrubou os falsos positivos de 3.641 para 1.601 (-56%), ao custo de reduzir os hits reconhecidos de 345 para 203 (34% de revocação, 11,25% de precisão, F1 hit de 0,1691).\n- Já AP (0,1117 contra 0,0378 do baseline) e ROC-AUC (0,7500) avaliam a qualidade da ordenação dos escores e NÃO mudam ao trocar o limiar. Importante: AP não é porcentagem de acertos.\n- Por fim, a armadilha da acurácia: o baseline bate 96,22% de acurácia dizendo 'não hit' para tudo, sem achar nenhum hit; a Random Forest tem 87,36%, mas realmente encontra hits.", "Os erros têm padrão: ele acha que reggaeton e EDM são hits, e não reconhece hits calmos de piano e trilha sonora. Na importância por permutação, acústica, dançabilidade e fala dominam a tarefa A; na B, os cinco primeiros empatam dentro da margem de erro, e tonalidade, modo, compasso e letra explícita quase não ajudam. Importância não é causa.", "Nossa playlist: clicar em algumas. Blinding Lights virou Hard rock; Envolver virou Hip-hop; as peças clássicas saem com quase 100% de confiança. No hit, acertou 16 de 25, mas dizer hit para todas daria 19, e muitas músicas já estavam no treino. Errou Bohemian Rhapsody e God's Plan, que fogem do perfil de festa.", "Veredito: o áudio diz muito sobre o estilo e pouco sobre o sucesso, que depende de artista, divulgação e momento. Limites: rótulos com erro, o mesmo artista no treino e no teste e a popularidade do momento da coleta. Próximos passos: separar treino e teste por artista, ampliar a grade, usar o gênero na tarefa B e testar gradient boosting.", "Obrigado. Perguntas?"]</script>
+<script type="application/json" id="notesData">["André Micael:\n[Bom dia / Boa tarde], professora Claudia, pessoal. Eu sou o André Micael e, com o André Micheias e o Pedro Martins, vamos apresentar o Spotify Detective, nosso projeto final de Mineração de Dados.\nUsamos o Spotify Tracks Dataset, do Kaggle, com 114 mil faixas, e trabalhamos em Python com pandas e scikit-learn.\nA pergunta que investigamos está no título: só pelo áudio, dá para descobrir o gênero de uma música e se ela faz sucesso?", "O nome Spotify Detective vem daí: investigamos essa pergunta como detetives, com uma regra. O modelo só vê os números do áudio, nunca o nome, o artista ou a letra.\nÀ esquerda está como o Spotify descreve uma música, com notas de 0 a 1. Clair de Lune, de Debussy, quase não tem energia e é muito acústica e instrumental. Back In Black, do AC/DC, tem energia 0,70 e quase nada de acústica. God's Plan, do Drake, é a mais dançante e a que tem mais fala.\nCom esses números, montamos três tarefas. A: dizer o gênero entre Clássica, Hip-hop, Rock e Hard rock. O enunciado pede gêneros parecidos, e Rock e Hard rock são o desafio. B: dizer se a música é um hit, ou seja, popularidade 70 ou mais; só 3,8% chegam lá. C: aplicar os dois modelos a uma playlist de 25 músicas escolhidas pelo grupo.", "Antes de modelar, abrimos a base, e a primeira descoberta foi: uma linha não é uma música.\nSão 114 mil linhas, mas só 89.741 faixas diferentes, porque a mesma faixa se repete em vários gêneros. Juntando as versões de álbum, coletânea e single pelo artista e título, sobram 78.915 músicas.\nO exemplo é Taki Taki: ela ocupa 13 linhas, em três versões e até cinco gêneros, e a popularidade vai de 76 no single a 2 numa coletânea.\nPor que isso importa: se uma cópia vai para o treino e outra para o teste, o modelo reconhece a música que já viu, em vez de aprender o gênero, e o resultado parece melhor do que é.\nTambém achamos zeros que são falha de medição: 157 faixas com andamento zero e 163 com compasso zero.", "Agora a exploração. No painel A, cada caixa mostra a energia de um gênero: ela reúne a metade central das músicas, e a linha do meio é a mediana.\nA tabela embaixo resume: a Clássica tem energia 0,14, acústica 0,97 e instrumental 0,86. Os outros três têm energia acima de 0,69 e instrumental perto de zero. Por isso a Clássica é fácil de separar.\nO problema é o Rock: a energia dele é parecida com a do Hip-hop, e o perfil acústico, com o do Hard rock. É ali que o modelo vai errar.\nNo painel B, a popularidade: só 3,8% das músicas chegam ao corte de 70. Então um modelo que sempre diz 'não é hit' acerta 96%, e por isso a acurácia não serve para a tarefa B.\nPor fim, nenhum par de atributos passa de 0,8 de correlação, então mantivemos todos, mas as escalas são diferentes e pedem padronização.\nPara explicar como preparamos os dados, passo para o André Micheias.", "André Micheias:\nSLIDE 5 — PREPARAÇÃO DOS DADOS (~1 min)\n- Regra central: limpar e consolidar ANTES de dividir em treino e teste para evitar vazamento de dados.\n- Passo 1: agrupamos cópias pela chave artista + título normalizados, ficando com a versão mais popular (114 mil linhas viram 78.915 músicas na base B).\n- Passo 2: na Tarefa A, removemos 40 músicas (150 linhas) com rótulos conflitantes entre os 4 gêneros, restando 2.815 músicas.\n- Passo 3: divisão 80/20 estratificada (semente 42), preservando proporções e sem nenhuma música compartilhada entre treino e teste.\n- Passo 4: dentro do Pipeline, aprendemos apenas no treino a mediana (para zeros de andamento e duração), one-hot para tonalidade e compasso, e padronização só para Logística e k-NN (lembrando que duração, andamento e loudness têm escalas diferentes de 0 a 1).\n- Variável nova: danca_x_energia é criada antes do Pipeline porque usa só valores da própria música; na validação da Logística o ganho foi mínimo (dentro do ruído).", "SLIDE 6 — MODELOS E VALIDAÇÃO (~1 min)\n- Comparamos 3 famílias diferentes (linear, vizinhança e árvores) mais um baseline que sempre chuta a classe mais frequente.\n- Todas as escolhas de modelo, hiperparâmetros (13 configs na A, 16 na B) e do limiar de decisão da tarefa B foram feitas APENAS no treino via validação cruzada estratificada de 5 dobras.\n- Destaque técnico: o Pipeline roda dentro de cada dobra, então a mediana e a padronização são recalculadas só nas 4 dobras de treino.\n- Na Tarefa A usamos F1 macro (dá peso igual a cada gênero); a Random Forest teve F1 macro de validação de 0,7464 (Logística ficou próxima, sem que isso prove empate estatístico).\n- Na Tarefa B usamos AP (Precisão Média) porque hits são raros (3,78%); a Random Forest teve AP de validação de 0,1115 e limiar escolhido no treino em 0,6004 (~0,60). Só depois abrimos o teste.", "SLIDE 7 — RESULTADOS DA TAREFA A: GÊNERO (~1 min)\n- Agora sim no conjunto de TESTE (563 músicas inéditas): a Random Forest alcançou F1 macro de 0,7029 e acurácia de 73,18%, muito acima do baseline (0,1107).\n- Note que Regressão Logística (0,6950) e k-NN (0,6836) ficaram muito próximos: um modelo mais complexo trouxe ganho modesto aqui.\n- Olhando por gênero: Clássica (0,92) e Hip-hop (0,78) se separam muito bem, mas o Rock cai para 0,41.\n- O motivo principal aparece na matriz de confusão: 42 das 105 faixas de Rock (40%) foram previstas como Hard rock, e 27 de Hard rock viraram Rock.\n- Curiosidade na análise de erros: faixas de DragonForce e Dream Theater vieram rotuladas como Clássica no CSV e foram previstas como Hard rock — isso sugere problemas de rotulagem na base, sem afirmar que o modelo acerta sempre.\nPasso para o Pedro Martins.", "Pedro Martins:\nSLIDE 8 — RESULTADOS DA TAREFA B: HIT E LIMIAR (~1 min)\n- Ponto-chave para não confundir: o corte de popularidade (>= 70) define o rótulo real na base; já o limiar de decisão (0,50 vs 0,60) é o ponto de corte no escore do modelo para prever hit.\n- No teste (15.783 músicas, só 597 hits = 3,78%), elevar o limiar de 0,50 para 0,6004 (~0,60, escolhido na validação do treino) derrubou os falsos positivos de 3.641 para 1.601 (-56%), ao custo de reduzir os hits reconhecidos de 345 para 203 (34% de revocação, 11,25% de precisão, F1 hit de 0,1691).\n- Já AP (0,1117 contra 0,0378 do baseline) e ROC-AUC (0,7500) avaliam a qualidade da ordenação dos escores e NÃO mudam ao trocar o limiar. Importante: AP não é porcentagem de acertos.\n- Por fim, a armadilha da acurácia: o baseline bate 96,22% de acurácia dizendo 'não hit' para tudo, sem achar nenhum hit; a Random Forest tem 87,36%, mas realmente encontra hits.", "Os erros têm padrão: ele acha que reggaeton e EDM são hits, e não reconhece hits calmos de piano e trilha sonora. Na importância por permutação, acústica, dançabilidade e fala dominam a tarefa A; na B, os cinco primeiros empatam dentro da margem de erro, e tonalidade, modo, compasso e letra explícita quase não ajudam. Importância não é causa.", "Nossa playlist: clicar em algumas. Blinding Lights virou Hard rock; Envolver virou Hip-hop; as peças clássicas saem com quase 100% de confiança. No hit, acertou 16 de 25, mas dizer hit para todas daria 19, e muitas músicas já estavam no treino. Errou Bohemian Rhapsody e God's Plan, que fogem do perfil de festa.", "Veredito: o áudio diz muito sobre o estilo e pouco sobre o sucesso, que depende de artista, divulgação e momento. Limites: rótulos com erro, o mesmo artista no treino e no teste e a popularidade do momento da coleta. Próximos passos: separar treino e teste por artista, ampliar a grade, usar o gênero na tarefa B e testar gradient boosting.", "Obrigado. Perguntas?"]</script>
 <script>
 /* ===========================================
    SLIDE PRESENTATION CONTROLLER
