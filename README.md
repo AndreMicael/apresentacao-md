@@ -1,4 +1,4 @@
-# Spotify Detective: apresentação
+# Spotify Detetive: apresentação
 
 Apresentação do projeto final de Mineração de Dados (UFMT).
 
